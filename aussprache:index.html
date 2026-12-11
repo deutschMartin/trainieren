@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deutsche Aussprache</title>
+<style>
+:root{--bg:#eef2f6;--card:#fff;--ink:#17243a;--line:#c9d3df;--accent:#2447a8;--on:#fff;--mark:#b3261e;--ok:#176b45;color-scheme:light}
+:root.dark{--bg:#121a27;--card:#1b2637;--ink:#e8edf5;--line:#34435b;--accent:#9db6ff;--on:#10192b;--mark:#ff9d8f;--ok:#7bd6a6;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.7 system-ui,sans-serif;overflow-wrap:break-word}
+main{max-width:720px;margin:auto;padding:16px 16px calc(120px + env(safe-area-inset-bottom,0px))}
+.haut{text-align:right}
+header{text-align:center;margin:20px 0}
+h1{margin:0;font-size:clamp(1.6rem,7vw,2.3rem)}
+header p{margin:4px 0;font-style:italic}
+h2{font-size:1.4rem;line-height:1.35;margin:0 0 14px}
+h3{font-size:1.1rem;margin:22px 0 8px}
+b{color:var(--mark)}
+.accent b{text-decoration:underline}
+.ok{color:var(--ok)}.non{color:var(--mark)}
+
+/* Boutons */
+button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:44px;max-width:100%;cursor:pointer;touch-action:manipulation}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+button b{font-weight:900}
+button,summary{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{transition:transform .12s ease,filter .12s ease,background-color .35s ease,color .35s ease,border-color .35s ease}
+button:not(:disabled):active{transform:scale(.97);filter:brightness(.95)}
+button:focus,summary:focus{outline:none}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+select{width:100%;margin-bottom:8px}
+
+/* Navigation et options */
+nav{position:sticky;top:0;z-index:10;background:var(--bg);padding:calc(10px + env(safe-area-inset-top,0px)) 0 10px;margin-bottom:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+nav button{font-size:1.15rem;font-weight:700;padding:12px 4px;border:2px solid var(--accent)}
+.mini{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;min-height:40px;padding:4px 10px;border-radius:20px}
+.sw{position:relative;width:44px;height:24px;border-radius:12px;background:#7b8798}
+.sw::before{content:"";position:absolute;z-index:1;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.sw::after{content:"";position:absolute;right:6px;top:7px;width:6px;height:6px;border:2px solid #fff;border-radius:50%}
+[aria-checked=true] .sw{background:#2447a8}
+[aria-checked=true] .sw::before{left:23px}
+[aria-checked=true] .sw::after{right:auto;left:11px;top:6px;width:2px;height:12px;border:0;border-radius:1px;background:#fff}
+#marque{position:fixed;z-index:11;right:12px;bottom:calc(32px + env(safe-area-inset-bottom,0px));box-shadow:0 3px 12px #0005}
+footer{position:fixed;z-index:10;left:0;right:0;bottom:0;text-align:center;background:var(--bg);background:color-mix(in srgb,var(--bg) 75%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-size:.75rem;line-height:1.3;padding:2px 0 calc(2px + env(safe-area-inset-bottom,0px))}
+.alerte{background:var(--card);border:2px solid var(--mark);border-radius:14px;padding:14px 16px;margin:8px 0 16px;font-size:1rem;line-height:1.5}
+.alerte strong{color:var(--mark)}
+
+/* Lernen */
+section{background:var(--card);border-radius:14px;padding:26px 20px;margin:16px 0}
+section>p{font-size:1.15rem;margin:0 0 18px}
+section>p strong{font-weight:900;color:var(--mark);font-size:1.12em}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.menu button{min-height:76px;font-weight:700;line-height:1.35;padding:10px}
+.menu button:last-child:nth-child(odd){grid-column:1/-1}
+.retourmenu{margin-top:8px;scroll-margin-top:90px}
+.regle{padding:14px 0;border-top:1px solid var(--line)}
+.regle p{font-size:1.15rem;margin:0 0 10px}
+.regle strong{font-weight:900;color:var(--mark);font-size:1.12em}
+.exemple{display:inline-flex;margin:0 10px 6px 0;font-size:1.2rem}
+dl{margin:0 0 24px;font-size:1.08rem}
+dl div{display:grid;grid-template-columns:3.6em 1fr;gap:10px;padding:8px 0}
+dt{font-weight:700}dd{margin:0}
+.mot{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:18px 0;border-top:1px solid var(--line)}
+.mot span{flex:1;min-width:0;font-size:1.55rem;letter-spacing:.02em}
+.mot b{font-weight:900}
+.mot .boutons{display:flex;flex-direction:column;gap:8px}
+.sans b{color:inherit;font-weight:400;text-decoration:none}
+.sans .mot b{font-weight:400}
+.nouveaux{width:100%;margin-top:10px}
+summary{cursor:pointer;font-weight:700;padding:16px 0;margin-top:12px}
+.note{font-size:1.05rem;margin:4px 0 8px}
+.paire{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:12px 0}
+details[open] .paire{animation:apparait .35s ease}
+@keyframes apparait{from{opacity:0}}
+.joue{display:flex;align-items:center;gap:10px;text-align:left}
+.joue::before{content:"";flex:none;border-left:11px solid currentColor;border-top:7px solid transparent;border-bottom:7px solid transparent}
+.suite{display:block;width:100%;min-height:56px;margin-top:14px}
+
+/* Üben et Training */
+.ecoute{display:block;margin:28px auto;min-width:200px;min-height:64px;border-radius:32px;background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700}
+.ecoute.joue{display:flex;justify-content:center;width:max-content;padding:8px 32px}
+.choix{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin:0}
+.choix button{min-height:84px;font-size:1.5rem;border-width:2px;border-radius:16px}
+.choix button:disabled{cursor:default;color:var(--ink);opacity:.65}
+.choix button.bon,.choix button.faux{opacity:1;border-width:3px}
+.choix .bon{border-color:var(--ok);color:var(--ok)!important}
+.choix .faux{border-color:var(--mark);color:var(--mark)!important}
+.choix.quatre{grid-template-columns:1fr 1fr;gap:12px}
+.choix.quatre button{font-size:1.25rem;padding:8px 4px}
+.choix.syllabes{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.choix.syllabes button{min-width:64px;min-height:64px;padding:8px 12px;font-size:1.35rem}
+.motaccent{font-size:1.6rem}
+.jeu strong.motaccent,section>p strong.motaccent{color:var(--ink)}
+.retour{text-align:center;font-weight:700;min-height:1.7em;margin:16px 0!important}
+.jeu{text-align:center;scroll-margin-top:90px}
+.grand{font-size:3.5rem;line-height:1.3}
+.etoiles{color:#d99a00}
+.point{display:inline-block;margin:0 .6em}
+.points{display:grid;grid-template-columns:repeat(5,34px);justify-content:center;gap:10px}
+.points span{height:34px;border-radius:50%;border:2px solid var(--line);font-size:.85rem;font-weight:700;line-height:30px}
+.points .actuel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+.points .bon{background:var(--ok);border-color:var(--ok);color:var(--card)}
+.points .faux{background:var(--mark);border-color:var(--mark);color:var(--card)}
+.serie{font-weight:700;margin-top:18px!important}
+.principal{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700}
+.cible{border:3px solid var(--ok)}
+.niveau{display:block;width:100%;margin:16px 0;padding:16px;border:2px solid var(--accent);border-radius:16px}
+.niveau strong{display:block;font-size:1.25rem}
+.niveau span{display:block;font-size:.95rem}
+.niveau span.point{display:inline-block;font-size:1.25rem}
+.niveau.faibles{border-color:var(--mark)}
+.rappel{text-align:left;font-size:1.02rem!important;line-height:1.5;margin:0 0 18px!important;padding:10px 14px;border-left:4px solid var(--accent);background:var(--bg);border-radius:8px}
+.rappel strong{color:var(--mark)}
+
+body,section,select,footer,nav{transition:background-color .35s ease,color .35s ease,border-color .35s ease}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}button:active{transform:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="haut"><button id="sombre" class="mini" role="switch" aria-checked="false"><span lang="de">Dunkelmodus</span><i class="sw" aria-hidden="true"></i></button></div>
+<header><h1 lang="de">Deutsche Aussprache</h1><p>Prononciation allemande</p></header>
+<nav>
+<button data-tab="lernen">Lernen</button>
+<button data-tab="ueben">Üben</button>
+<button data-tab="training">Training</button>
+</nav>
+<p id="alerte" class="alerte" role="status" hidden></p>
+<div id="app"></div>
+<button id="marque" class="mini" role="switch" aria-checked="true">Marquage<i class="sw" aria-hidden="true"></i></button>
+<footer>Herr Martin</footer>
+</main>
+<script>
+// [titre, conseil, mots (son entre crochets), paires minimales (quiz), paires à écouter (Lernen seul), note]
+const S=[
+["Voyelles longues et brèves","Longues [aː] [iː] [oː] : tenez le son. Brèves [a] [ɪ] [ɔ] : coupez-le.",
+"St[aa]t|St[a]dt|M[ie]te|M[i]tte|[O]fen|[o]ffen|B[ah]n|B[a]nk|B[ee]t|B[e]tt|S[ee]|S[o]nne|l[e]ben|k[o]mmen|F[a]hrrad|S[o]hn|W[i]nter|Z[u]g",
+"Staat Stadt,Miete Mitte,Ofen offen,Bahn Bann,Beet Bett,bieten bitten,Schal Schall,raten Ratten,den denn,spuken spucken,Sohn Sonne,Wahl Wall,kam Kamm,schief Schiff,Mus muss"],
+["ü [yː] [ʏ] et ö [øː] [œ]","[yː] : dites [i] en arrondissant les lèvres. [øː] : dites [e] en arrondissant les lèvres.",
+"f[ü]hlen|f[ü]nf|sch[ö]n|zw[ö]lf|Pr[ü]fung|m[ö]glich|[ü]ben|Gl[ü]ck|K[ö]nig|[ö]ffnen|B[ü]cher|Br[ü]cke|h[ö]ren|L[ö]ffel|nat[ü]rlich|Fr[ü]hst[ü]ck",
+"fühlen füllen,Höhle Hölle,vier für,lesen lösen,Kiste Küste,kennen können,schon schön,Mutter Mütter,Bruder Brüder,Tier Tür,Hüte Hütte"],
+["Diphtongues [aɪ] [aʊ] [ɔʏ]","{ei} et {ai} se disent [aɪ], {ie} se dit [iː]. {au} se dit [aʊ]. {eu} et {äu} se disent [ɔʏ].",
+"[Ei]s|M[ai]|L[ie]be|Fr[ei]heit|H[au]s|Fr[au]|h[eu]te|L[eu]te|H[äu]ser|D[eu]tschland|kl[ei]n|v[ie]l|Tr[au]m|Fr[eu]nd|schr[ei]ben|s[ie]ben|B[äu]me|Z[ei]t",
+"Lied Leid,Biene Beine,Wien Wein,Miene meine,Riese Reise,Kiel Keil,Feuer Feier,Eule Eile,läuten leiten,Laute Leute,Raum Reim"],
+["[ç], [x] et [ʃ]","[ç] après {e}, {i}, {ä}, {ö}, {ü} et consonne ; [x] après {a}, {o}, {u}. La finale {-ig} se prononce [ɪç] en allemand standard.",
+"i[ch]|Bu[ch]|Mäd[ch]en|na[ch]|wicht[ig]|Geschi[ch]te|Mil[ch]|Da[ch]|Ko[ch]|Kü[ch]e|[Sch]ule|zwanz[ig]|mö[ch]ten|Spra[ch]e|richt[ig]|Fi[sch]",
+"Kirche Kirsche,mich misch,Fichte fischte,Wicht wischt,Gicht Gischt,keuche keusche,Löcher Löscher,wich wisch,Nacht nackt"],
+["[h] et coup de glotte [ʔ]","[h] se souffle. Devant une voyelle initiale, l’attaque [ʔ] est nette.",
+"[H]aus|[H]offnung|be[a]chten|ver[ei]sen|[h]eute|am [A]bend|[H]immel|ge[h]ören|Spiegel[ei]|[H]erbst|[a]lt|[h]alt|The[a]ter|[H]eimat|[o]ft|[H]andy",
+"Haus aus,Hund und,Hecke Ecke,heben eben,hoffen offen,Herz Erz,Halle alle,hier ihr"],
+["[ts], [z], [ʃp] et [ʃt]","{z} se dit [ts]. {s} devant voyelle se dit [z]. En début de mot, {sp} et {st} se disent [ʃp] et [ʃt].",
+"[Z]eit|[S]onne|[Z]ukunft|Gesell[s]chaft|[Sp]rache|[St]udium|[Z]ahl|[S]ommer|Pi[zz]a|[St]raße|[Sp]ort|Poli[z]ei|[S]ache|[z]wischen|Ver[st]ändnis|Pla[tz]",
+"Zeit seit,Zoo so,Zahl Saal,Ziege Siege,heizen heißen,Katze Kasse,reizen reisen"],
+["[v], [f], [pf] et [kv]","{w} se dit [v]. {v} se dit [f] dans les mots allemands, [v] dans les mots d’origine étrangère. {pf} : [p] et [f] en un seul coup. {qu} se dit [kv].",
+"[W]asser|[W]ohnung|[V]ater|[v]iel|[V]ogel|[W]ein|[Pf]erd|A[pf]el|[Pf]anne|Ko[pf]|[Qu]atsch|be[qu]em|[V]ase|Kla[v]ier|[w]ichtig|[v]ergessen|[Pf]laume|[Qu]elle",
+"Wein fein,Welt fällt,Wall Fall,Wort fort,Wolle volle,Wetter Vetter,wir vier,Pfund Fund,Pflug Flug,Pfand fand,Pfanne Panne"],
+["[ə] et [ɐ] en fin de mot","{-e} final se dit [ə] : bref, faible, jamais muet. {-er} et {r} après voyelle longue tendent vers [ɐ].",
+"Nam[e]|bitt[e]|Tass[e]|Schul[e]|Lieb[e]|Katz[e]|Sonn[e]|Lehr[er]|Uh[r]|Wass[er]|Tü[r]|Mutt[er]|Bie[r]|Fenst[er]|Somm[er]|Zuck[er]",
+"Lehre Lehrer,bitte bitter,Wette Wetter,meine meiner,keine keiner,diese dieser,schöne schöner,große großer"],
+["Durcissement final","En fin de mot ou de syllabe, {b}, {d}, {g} se disent [p], [t], [k]. Devant une voyelle, ils redeviennent [b], [d], [g].",
+"Ra[d]|Ta[g]|hal[b]|Verban[d]|Kin[d]|Ber[g]|gel[b]|Hun[d]|We[g]|Urlau[b]|Wal[d]|Freun[d]|Zu[g]|Kor[b]|Flu[g]|Aben[d]","",
+"Rad Räder,Tag Tage,Hund Hunde,gelb gelbe,Berg Berge,Rad Rat,Bund bunt,Tod tot","Rad et Rat, Bund et bunt, Tod et tot se prononcent de la même façon."],
+["[ŋ] et [ŋk]","{ng} : un seul son [ŋ], sans [g] audible. {nk} : [ŋk].",
+"si[ng]en|Zeitu[ng]|da[nk]en|Wohnu[ng]|la[ng]|Ba[nk]|Fi[ng]er|de[nk]en|Ju[ng]e|tri[nk]en|Übu[ng]|Gesche[nk]|E[ng]land|pü[nk]tlich",
+"singen sinken,Engel Enkel,sengen senken,Schlange schlanke,sang sank,bang Bank,rangen ranken"],
+["Accent de mot","La syllabe soulignée porte l’accent. Les particules séparables sont accentuées, les inséparables non.",
+"[an]kommen|be[kom]men|Universi[tät]|Demokra[tie]|[Um]weltschutz|er[zäh]len|[auf]stehen|ver[ste]hen|[ein]kaufen|ent[schei]den|Stu[dent]|Mu[sik]|[Ar]beit|Poli[tik]|Infor[ma]tik|[mit]machen",""],
+["Phrases et virelangues","D’abord lentement (Hören), puis à vitesse normale (Normal).",
+"F[i]schers Fr[i]tz f[i]scht fr[i]sche F[i]sche.|[Z]ehn [z]ahme [Z]iegen [z]ogen [z]um [Z]oo.|I[ch] mö[ch]te na[ch] Mün[ch]en.|Die Pr[ü]fung ist [ü]berraschend schw[ie]rig.|Bl[au]kr[au]t bleibt Bl[au]kr[au]t und Br[au]tkleid bleibt Br[au]tkleid.|In [U]lm und [u]m [U]lm und [u]m [U]lm her[u]m.|Sch[ö]ne Gr[ü]ße aus [Ö]sterreich.|[H]eute [h]abe ich [H]unger.|Wir [sp]rechen über Umweltschu[tz].|Zwi[sch]en zwei Zwet[sch]genzweigen si[tz]en zwei [z]wit[sch]ernde [Sch]walben.",""]
+].map(x=>{const p=t=>t?t.split(',').map(q=>q.split(' ')):[];return [x[0],x[1],x[2].split('|'),p(x[3]),p(x[4]),x[5]||'']});
+const COURT=['Voyelles longues et brèves','ü et ö','ei, ie, au, eu','ch et sch','h et coup de glotte','z, s, sp, st','w, v, pf, qu','e et er en fin de mot','Durcissement final','ng et nk','Accent de mot','Phrases'];
+const E=[
+[["aː","« a » de « pâte », tenu"],["a","« a » de « patte »"],["iː","« i » de « lit », tenu"],["ɪ","entre « i » et « é », bref"],["oː","« o » de « rose », tenu"],["ɔ","« o » de « porte »"]],
+[["yː","« u » de « mur », tenu"],["ʏ","entre « u » et « eu », bref"],["øː","« eu » de « deux », tenu"],["œ","« eu » de « peur », bref"]],
+[["aɪ","« aïe », écrit ei ou ai"],["iː","« i » de « lit », tenu, écrit ie"],["aʊ","« aou » de « caoutchouc »"],["ɔʏ","« oy » de « cow-boy », écrit eu ou äu"]],
+[["ç","proche du « i » de « pied » chuchoté"],["x","proche du « r » de « très »"],["ʃ","« ch » de « chat »"]],
+[["h","pas d’équivalent : un souffle, comme l’anglais « house »"],["ʔ","attaque nette d’un « Ah ! » insistant"]],
+[["ts","« ts » de « tsé-tsé »"],["z","« z » de « zéro »"],["ʃp","« ch » de « chat » suivi de « p »"],["ʃt","« ch » de « chat » suivi de « t »"]],
+[["v","« v » de « vous »"],["f","« f » de « fou »"],["pf","« p » et « f » enchaînés, comme « pff ! »"],["kv","« c » de « coin » suivi de « v »"]],
+[["ə","« e » de « le », bref et faible"],["ɐ","entre « a » et « eu », très bref"]],
+[["p","« p » de « cap »"],["t","« t » de « patte »"],["k","« c » de « sac »"]],
+[["ŋ","« ng » de « parking », sans « g » final"],["ŋk","« nk » de « funk »"]],
+[],[]
+];
+const PM={"Gicht Gischt":["Gi[ch]t","Gi[sch]t"],"keuche keusche":["keu[ch]e","keu[sch]e"],"Löcher Löscher":["Lö[ch]er","Lö[sch]er"],"wich wisch":["wi[ch]","wi[sch]"],"Nacht nackt":["Na[ch]t","na[ck]t"],"sang sank":["sa[ng]","sa[nk]"],"bang Bank":["ba[ng]","Ba[nk]"],"rangen ranken":["ra[ng]en","ra[nk]en"],"Sohn Sonne": ["S[oh]n", "S[o]nne"], "Wahl Wall": ["W[ah]l", "W[a]ll"], "kam Kamm": ["k[a]m", "K[a]mm"], "schief Schiff": ["sch[ie]f", "Sch[i]ff"], "Mus muss": ["M[u]s", "m[u]ss"], "Hüte Hütte": ["H[ü]te", "H[ü]tte"], "Staat Stadt": ["St[aa]t", "St[a]dt"], "Miete Mitte": ["M[ie]te", "M[i]tte"], "Ofen offen": ["[O]fen", "[o]ffen"], "Bahn Bann": ["B[ah]n", "B[a]nn"], "Beet Bett": ["B[ee]t", "B[e]tt"], "bieten bitten": ["b[ie]ten", "b[i]tten"], "Schal Schall": ["Sch[a]l", "Sch[a]ll"], "raten Ratten": ["r[a]ten", "R[a]tten"], "den denn": ["d[e]n", "d[e]nn"], "spuken spucken": ["sp[u]ken", "sp[u]cken"], "fühlen füllen": ["f[üh]len", "f[ü]llen"], "Höhle Hölle": ["H[öh]le", "H[ö]lle"], "vier für": ["v[ie]r", "f[ü]r"], "lesen lösen": ["l[e]sen", "l[ö]sen"], "Kiste Küste": ["K[i]ste", "K[ü]ste"], "kennen können": ["k[e]nnen", "k[ö]nnen"], "schon schön": ["sch[o]n", "sch[ö]n"], "Mutter Mütter": ["M[u]tter", "M[ü]tter"], "Bruder Brüder": ["Br[u]der", "Br[ü]der"], "Tier Tür": ["T[ie]r", "T[ü]r"], "Kirche Kirsche": ["Kir[ch]e", "Kir[sch]e"], "mich misch": ["mi[ch]", "mi[sch]"], "Fichte fischte": ["Fi[ch]te", "fi[sch]te"], "Wicht wischt": ["Wi[ch]t", "wi[sch]t"], "Haus aus": ["[H]aus", "[au]s"], "Hund und": ["[H]und", "[u]nd"], "Hecke Ecke": ["[H]ecke", "[E]cke"], "heben eben": ["[h]eben", "[e]ben"], "hoffen offen": ["[h]offen", "[o]ffen"], "Herz Erz": ["[H]erz", "[E]rz"], "Halle alle": ["[H]alle", "[a]lle"], "hier ihr": ["[h]ier", "[ih]r"], "Zeit seit": ["[Z]eit", "[s]eit"], "Zoo so": ["[Z]oo", "[s]o"], "Zahl Saal": ["[Z]ahl", "[S]aal"], "Ziege Siege": ["[Z]iege", "[S]iege"], "heizen heißen": ["hei[z]en", "hei[ß]en"], "Katze Kasse": ["Ka[tz]e", "Ka[ss]e"], "reizen reisen": ["rei[z]en", "rei[s]en"], "singen sinken": ["si[ng]en", "si[nk]en"], "Engel Enkel": ["E[ng]el", "E[nk]el"], "sengen senken": ["se[ng]en", "se[nk]en"], "Schlange schlanke": ["Schla[ng]e", "schla[nk]e"],
+"Lied Leid":["L[ie]d","L[ei]d"],"Biene Beine":["B[ie]ne","B[ei]ne"],"Wien Wein":["W[ie]n","W[ei]n"],"Miene meine":["M[ie]ne","m[ei]ne"],"Riese Reise":["R[ie]se","R[ei]se"],"Kiel Keil":["K[ie]l","K[ei]l"],"Feuer Feier":["F[eu]er","F[ei]er"],"Eule Eile":["[Eu]le","[Ei]le"],"läuten leiten":["l[äu]ten","l[ei]ten"],"Laute Leute":["L[au]te","L[eu]te"],"Raum Reim":["R[au]m","R[ei]m"],
+"Wein fein":["[W]ein","[f]ein"],"Welt fällt":["[W]elt","[f]ällt"],"Wall Fall":["[W]all","[F]all"],"Wort fort":["[W]ort","[f]ort"],"Wolle volle":["[W]olle","[v]olle"],"Wetter Vetter":["[W]etter","[V]etter"],"wir vier":["[w]ir","[v]ier"],"Pfund Fund":["[Pf]und","[F]und"],"Pflug Flug":["[Pf]lug","[F]lug"],"Pfand fand":["[Pf]and","[f]and"],"Pfanne Panne":["[Pf]anne","[P]anne"],
+"Lehre Lehrer":["Lehr[e]","Lehr[er]"],"bitte bitter":["bitt[e]","bitt[er]"],"Wette Wetter":["Wett[e]","Wett[er]"],"meine meiner":["mein[e]","mein[er]"],"keine keiner":["kein[e]","kein[er]"],"diese dieser":["dies[e]","dies[er]"],"schöne schöner":["schön[e]","schön[er]"],"große großer":["groß[e]","groß[er]"],
+"Rad Räder":["Ra[d]","Rä[d]er"],"Tag Tage":["Ta[g]","Ta[g]e"],"Hund Hunde":["Hun[d]","Hun[d]e"],"gelb gelbe":["gel[b]","gel[b]e"],"Berg Berge":["Ber[g]","Ber[g]e"],"Rad Rat":["Ra[d]","Ra[t]"],"Bund bunt":["Bun[d]","bun[t]"],"Tod tot":["To[d]","to[t]"]};
+const R=[
+[["Longues [aː] [iː] [oː] : tenez le son.", ["St[aa]t", "M[ie]te", "[O]fen"]], ["Brèves [a] [ɪ] [ɔ] : coupez-le.", ["St[a]dt", "M[i]tte", "[o]ffen"]]],
+[["[yː] : dites [i] en arrondissant les lèvres.", ["f[üh]len"]], ["[ʏ] : le son bref, plus relâché.", ["f[ü]llen"]], ["[øː] : dites [e] en arrondissant les lèvres.", ["H[öh]le"]], ["[œ] : le son bref, plus ouvert.", ["H[ö]lle"]]],
+[["{ei} et {ai} se disent [aɪ].", ["W[ei]n", "M[ai]"]], ["{ie} se dit [iː] : ne pas confondre avec {ei} !", ["W[ie]n"]], ["{au} se dit [aʊ].", ["H[au]s"]], ["{eu} et {äu} se disent [ɔʏ], jamais [ø].", ["L[eu]te", "H[äu]ser"]]],
+[["[ç] après {e}, {i}, {ä}, {ö}, {ü} et consonne.", ["i[ch]", "Mil[ch]"]], ["[x] après {a}, {o}, {u}.", ["Bu[ch]", "na[ch]"]], ["{sch} se dit [ʃ].", ["[Sch]ule"]], ["La finale {-ig} se prononce [ɪç] en allemand standard.", ["wicht[ig]"]]],
+[["[h] se souffle.", ["[H]aus"]], ["Devant une voyelle initiale, l’attaque [ʔ] est nette.", ["am [A]bend"]]],
+[["{z} se dit [ts].", ["[Z]eit"]], ["{s} devant voyelle se dit [z].", ["[S]onne"]], ["En début de mot, {sp} se dit [ʃp].", ["[Sp]ort"]], ["En début de mot, {st} se dit [ʃt].", ["[St]raße"]]],
+[["{w} se dit [v].", ["[W]ein"]], ["{v} se dit [f] dans les mots allemands.", ["[V]ater"]], ["… mais [v] dans les mots d’origine étrangère.", ["[V]ase", "Kla[v]ier"]], ["{pf} : [p] et [f] en un seul coup.", ["[Pf]erd", "A[pf]el"]], ["{qu} se dit [kv].", ["[Qu]atsch"]]],
+[["{-e} final se dit [ə] : bref, faible, jamais muet.", ["Nam[e]", "bitt[e]"]], ["{-er} tend vers [ɐ].", ["Lehr[er]", "bitt[er]"]], ["{r} après voyelle longue aussi.", ["Uh[r]"]]],
+[["En finale, {b} se dit [p].", ["hal[b]"]], ["En finale, {d} se dit [t].", ["Ra[d]"]], ["En finale, {g} se dit [k].", ["Ta[g]"]], ["Devant une voyelle, ils redeviennent [b], [d], [g].", ["Rä[d]er", "Ta[g]e"]]],
+[["{ng} : un seul son [ŋ], sans [g] audible.", ["si[ng]en"]], ["{nk} : [ŋk].", ["da[nk]en"]]],
+[["La syllabe soulignée porte l’accent. Les particules séparables sont accentuées.", ["[an]kommen"]], ["Les particules inséparables ne le sont pas.", ["be[kom]men"]]],
+[["Écoutez lentement (Hören), puis à vitesse normale (Normal), et répétez.", []]]
+];
+const app=document.getElementById('app'),$=id=>document.getElementById(id);
+const net=t=>t.replace(/[\[\]]/g,'');
+const html=t=>t.replace(/\[(.*?)\]/g,'<b>$1</b>');
+const gras=t=>t.replace(/\{(.*?)\}/g,'<strong>$1</strong>');
+// Voix de meilleure qualité en priorité, parmi celles installées sur l’appareil
+const note=v=>(/natural|neural|premium|enhanced|siri/i.test(v.name+v.voiceURI)?4:0)+(/google/i.test(v.name)?2:0)+(v.lang.replace('_','-')==='de-DE'?1:0)-(/compact|espeak|eloquence/i.test(v.name+v.voiceURI)?4:0);
+const allemande=v=>v.lang.replace('_','-').toLowerCase().startsWith('de');
+// Prévenir si aucune voix allemande n’est installée
+function verifierVoix(){
+ const a=$('alerte');
+ if(!window.speechSynthesis){a.innerHTML='<strong>Pas de lecture audio :</strong> ce navigateur ne propose pas la synthèse vocale. Essayez avec Chrome, Edge ou Safari.';a.hidden=false;return}
+ const v=speechSynthesis.getVoices();
+ if(v.length&&!v.some(allemande)){a.innerHTML='<strong>Aucune voix allemande sur cet appareil :</strong> la prononciation entendue sera fausse. Ajoutez une voix allemande dans les réglages de synthèse vocale (Android : Paramètres › Accessibilité › Synthèse vocale ; Windows : Paramètres › Heure et langue › Voix), puis rechargez la page.';a.hidden=false}
+ else a.hidden=true;
+}
+if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.addEventListener?.('voiceschanged',verifierVoix)}
+setTimeout(verifierVoix,1500);
+// Sur ordinateur, les voix lisent plus vite : on ralentit d’un cran
+const PC=!matchMedia('(pointer:coarse)').matches;
+// Contraste de longueur accentué : voyelle longue plus lente, brève plus rapide
+const LONGS='Staat Miete Ofen Bahn Beet bieten Schal raten den spuken Sohn Wahl kam schief Mus'.split(' ');
+const BREFS='Stadt Mitte offen Bann Bett bitten Schall Ratten denn spucken Sonne Wall Kamm Schiff muss'.split(' ');
+function dire(t,vitesse){
+ if(!window.speechSynthesis){alert('La synthèse vocale n’est pas disponible sur ce navigateur.');return}
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';
+ const v=speechSynthesis.getVoices().filter(allemande).sort((a,b)=>note(b)-note(a))[0];
+ if(v)u.voice=v;
+ const syllabes=(t.match(/[aeiouyäöü]+/gi)||[]).length;
+ u.rate=vitesse||(t.includes(' ')?.7:syllabes<2?.45:.6);
+ if(!vitesse&&LONGS.includes(t)){u.rate=.4;u.text=({den:'dehn',Mus:'Muhs'}[t]||t)+'.'}
+ else if(!vitesse&&BREFS.includes(t)){u.rate=.85;u.text=t+'.'}
+ if(PC)u.rate*=.8;
+ speechSynthesis.speak(u);
+}
+function bouton(txt,fn){const b=document.createElement('button');b.type='button';b.textContent=txt;b.onclick=fn;return b}
+const melange=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function audio(m,classe){
+ const x=bouton('',()=>dire(net(m)));x.className='joue '+classe;x.lang='de';x.innerHTML=`<span>${html(m)}</span>`;return x;
+}
+function lernen(){
+ S.forEach(([titre,conseil,mots,paires,ecoutes,remarque],i)=>{
+  const s=document.createElement('section'),z=document.createElement('div');
+  if(titre.startsWith('Accent'))s.className='accent';
+  s.innerHTML=`<h2>${titre}</h2>`;
+  R[i].forEach(([texte,exemples])=>{
+   const r=document.createElement('div');r.className='regle';
+   r.innerHTML=`<p>${gras(texte)}</p>`;
+   exemples.forEach(m=>r.append(audio(m,'exemple')));s.append(r);
+  });
+  if(E[i].length)s.insertAdjacentHTML('beforeend','<h3>Repères en français</h3><dl>'+E[i].map(([api,fr])=>`<div><dt>[${api}]</dt><dd>${fr}</dd></div>`).join('')+'</dl>');
+  const phrases=titre.startsWith('Phrases'),n=phrases?4:6;
+  let pile=melange(mots);
+  const remplir=()=>{
+   if(pile.length<n)pile=pile.concat(melange(mots.filter(m=>!pile.includes(m))));
+   z.innerHTML='';fondu(z);
+   pile.splice(0,n).forEach(m=>{
+    const d=document.createElement('div');d.className='mot';d.innerHTML=`<span lang="de">${html(m)}</span>`;
+    if(phrases){const g=document.createElement('div');g.className='boutons';g.append(bouton('Hören',()=>dire(net(m))),bouton('Normal',()=>dire(net(m),1)));d.append(g)}
+    else d.append(bouton('Hören',()=>dire(net(m))));
+    z.append(d);
+   });
+  };
+  const b=bouton(n===4?'Nouvelles phrases':'Nouveaux mots',remplir);b.className='nouveaux';
+  remplir();s.append(z,b);
+  const details=(titre,liste,texte)=>{
+   const det=document.createElement('details');det.innerHTML=`<summary>${titre} (${liste.length})</summary>`+(texte?`<p class="note">${texte}</p>`:'');
+   liste.forEach(paire=>{
+    const d=document.createElement('div');d.className='paire';
+    (PM[paire.join(' ')]||paire).forEach(m=>d.append(audio(m,'joue')));det.append(d);
+   });
+   s.append(det);
+  };
+  if(paires.length)details('Paires à comparer',paires);
+  if(ecoutes.length)details('Paires à écouter',ecoutes,remarque);
+  app.append(s);
+ });
+ sommaire();
+}
+function sommaire(){
+ const secs=[...app.querySelectorAll('section')];
+ const menu=document.createElement('div');menu.className='menu';
+ const montrer=i=>{
+  menu.hidden=i!==null;secs.forEach((x,j)=>x.hidden=j!==i);
+  retour.hidden=suivant.hidden=$('marque').hidden=i===null;courant=i;
+  if(i!==null){retour.scrollIntoView();suivant.textContent=`Suivant : ${COURT[(i+1)%secs.length]} ›`}
+  fondu(app);
+ };
+ let courant=null;
+ const retour=bouton('‹ Menu',()=>{montrer(null);menu.scrollIntoView({block:'center'})});retour.className='retourmenu';
+ const suivant=bouton('Son suivant ›',()=>montrer((courant+1)%secs.length));suivant.className='suite';
+ COURT.forEach((t,i)=>menu.append(bouton(t,()=>montrer(i))));
+ app.prepend(menu,retour);app.append(suivant);montrer(null);
+}
+function fondu(el){
+ if(el.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)el.animate([{opacity:0},{opacity:1}],{duration:350,easing:'ease-in-out'});
+}
+const hasard=n=>Math.floor(Math.random()*n);
+const accents=liste=>liste.split(' ').map(x=>{const syl=x.split('-');return {i:syl.findIndex(y=>y[0]==='['),syl:syl.map(net),mot:net(x).replace(/-/g,'')}});
+const ACCENT_FACILE=accents('[an]-kom-men be-[kom]-men er-[zäh]-len [auf]-ste-hen ver-[ste]-hen [ein]-kau-fen ent-[schei]-den Stu-[dent] Mu-[sik] [Ar]-beit [mit]-ma-chen [Um]-welt-schutz Na-[tur] Ho-[tel] Mo-[ment] zu-[sam]-men');
+const ACCENT_DIFFICILE=accents('U-ni-ver-si-[tät] De-mo-kra-[tie] Po-li-[tik] In-for-[ma]-tik le-[ben]-dig Fo-[rel]-le Fo-to-gra-[fie] E-le-[fant] Fa-[mi]-li-e Bi-blio-[thek]');
+
+// Suivi des sons : les 10 dernières réponses par son, pour repérer les sons à retravailler
+const ACC=S.findIndex(x=>x[0].startsWith('Accent'));
+const PAIRE=new Map(),MOT=new Map();
+S.forEach((x,i)=>x[3].forEach(p=>{PAIRE.set(p.join(' '),i);p.forEach(m=>{if(!MOT.has(m))MOT.set(m,i)})}));
+const sectionDe=p=>Array.isArray(p)?(PAIRE.get(p.join(' '))??MOT.get(p[0])??p.map(m=>MOT.get(m)).find(x=>x!==undefined)):ACC;
+const CLESONS='aussprache-sons';
+let stats={};try{stats=JSON.parse(localStorage.getItem(CLESONS))||{}}catch(e){}
+function noter(p,ok){
+ const k=COURT[sectionDe(p)];if(!k)return;
+ stats[k]=((stats[k]||'')+(ok?1:0)).slice(-10);
+ try{localStorage.setItem(CLESONS,JSON.stringify(stats))}catch(e){}
+}
+function faibles(){
+ return COURT.map((k,i)=>{const h=stats[k]||'',e=[...h].filter(c=>c==='0').length;return {i,e,r:h.length?e/h.length:0}})
+  .filter(x=>x.e&&x.r>=.2).sort((a,b)=>b.r-a.r).slice(0,3).map(x=>x.i);
+}
+const reserve=secs=>secs.flatMap(i=>i===ACC?[...ACCENT_FACILE,...ACCENT_DIFFICILE]:S[i][3]);
+
+function questionAccent(zone,item,suite,reponse,auto){
+ let fini=false;
+ const titre=document.createElement('p');titre.innerHTML=`Touchez la syllabe accentuée.<br><strong class="motaccent" lang="de">${item.mot}</strong>`;
+ const ecoute=bouton('Hören',()=>dire(item.mot));ecoute.className='ecoute joue';
+ const choix=document.createElement('div');choix.className='syllabes choix';
+ const info=document.createElement('p');info.className='retour';info.setAttribute('aria-live','polite');
+ const boutons=item.syl.map((syl,k)=>{
+  const b=bouton(syl,()=>{
+   if(fini)return;fini=true;
+   const ok=k===item.i;noter(item,ok);
+   boutons.forEach(x=>x.disabled=true);
+   boutons[item.i].classList.add('bon');boutons[item.i].textContent+=' ✓';
+   if(!ok){b.classList.add('faux');b.textContent+=' ✗'}
+   info.classList.add(ok?'ok':'non');info.textContent=ok?'Richtig!':'Falsch';
+   const w=bouton('Weiter',()=>suite(ok,item.mot,item));w.className='suite';zone.append(w);if(reponse)reponse(ok);
+  });
+  b.lang='de';return b;
+ });
+ choix.append(...boutons);zone.append(titre,ecoute,choix,info);
+ if(auto)dire(item.mot);
+}
+function question(zone,paire,suite,reponse,auto){
+ if(!Array.isArray(paire))return questionAccent(zone,paire,suite,reponse,auto);
+ const juste=paire[hasard(paire.length)];let fini=false;
+ const ecoute=bouton('Hören',()=>dire(juste));ecoute.className='ecoute joue';
+ const choix=document.createElement('div');choix.className='choix'+(paire.length>2?' quatre':'');
+ const info=document.createElement('p');info.className='retour';info.setAttribute('aria-live','polite');
+ const boutons=melange(paire).map(mot=>{
+  const b=bouton(mot,()=>{
+   if(fini)return;fini=true;
+   const ok=mot===juste;noter(paire,ok);
+   boutons.forEach(x=>{x.disabled=true;if(x.textContent===juste){x.classList.add('bon');x.textContent+=' ✓'}});
+   if(!ok){b.classList.add('faux');b.textContent+=' ✗'}
+   info.classList.add(ok?'ok':'non');info.textContent=ok?'Richtig!':'Falsch';
+   const w=bouton('Weiter',()=>suite(ok,juste,paire));w.className='suite';zone.append(w);if(reponse)reponse(ok);
+  });
+  b.lang='de';return b;
+ });
+ choix.append(...boutons);zone.append(ecoute,choix,info);
+ if(auto)dire(juste);
+}
+function ueben(){
+ const s=document.createElement('section'),sel=document.createElement('select'),compte=document.createElement('p'),z=document.createElement('div');
+ sel.setAttribute('aria-label','Son à travailler');
+ sel.add(new Option('Tous les sons mélangés','tous'));
+ const f=faibles();
+ if(f.length)sel.add(new Option('Mes sons à retravailler','faibles'));
+ S.forEach((x,i)=>{if(x[3].length)sel.add(new Option(x[0],i))});
+ sel.add(new Option('Accent de mot','accent'));
+ s.innerHTML='<h2>Quel mot entendez-vous ?</h2>';compte.className='serie';
+ // chaque paire passe une fois avant qu’une autre ne revienne
+ let pile=[],total=0,derniere=null;
+ const accent=[...ACCENT_FACILE,...ACCENT_DIFFICILE];
+ const paires=()=>sel.value==='tous'?[...S.flatMap(x=>x[3]),...accent]:sel.value==='faibles'?reserve(f):sel.value==='accent'?accent:S[sel.value][3];
+ const nouvelle=auto=>{
+  if(!pile.length){pile=melange(paires());total=pile.length;if(pile.length>1&&pile[pile.length-1]===derniere)pile.unshift(pile.pop())}
+  derniere=pile.pop();compte.textContent=`${total-pile.length}/${total}`;
+  s.querySelector('h2').textContent=Array.isArray(derniere)?'Quel mot entendez-vous ?':'Quelle syllabe est accentuée ?';
+  z.innerHTML='';question(z,derniere,()=>nouvelle(true),null,auto);fondu(z);
+ };
+ sel.onchange=()=>{pile=[];nouvelle(false)};s.append(sel,compte,z);app.append(s);nouvelle(false);
+}
+const PIEGES='Zahl Saal Schal Schall,Kirche Kirsche Küche Kiste,fühlen füllen fielen fehlen,Höhle Hölle Halle hohle,vier für vor fuhr,lesen lösen lasen losen,schon schön Sohn schien,Miete Mitte Matte Motte,Ofen offen hoffen Hafen,bieten bitten beten Betten,Bahn Bann Bein Bühne,Hecke Ecke Hacke Haken,Zoo so zu Schuh,singen sinken sengen senken,Wicht wischt wacht wäscht,mich misch Milch Mist,heizen heißen Eisen reizen,reisen reizen reißen rasen,Katze Kasse Gasse Tatze,Biene Beine Bühne Bohne,Feuer Feier Feder Fieber,Wein fein Wien Bein,Pfund Fund Hund Mund,meiner meine Miene Mine,Laute Leute Liter Leiter'.split(',').map(x=>x.split(' '));
+const serieDe=dur=>melange([...melange(dur?PIEGES:S.flatMap(x=>x[3])).slice(0,7),...melange(dur?ACCENT_DIFFICILE:ACCENT_FACILE).slice(0,3)]);
+const CLE='aussprache-record';
+const lireRecord=dur=>{try{return +localStorage.getItem(CLE+(dur?'-difficile':''))||0}catch(e){return 0}};
+function training(){
+ const s=document.createElement('section');s.className='jeu';app.append(s);
+ s.innerHTML='<div class="grand">🎧</div><h2>Bereit?<span class="point">·</span>Prêt ?</h2><p>10 questions : choisissez votre niveau.</p>';
+ [['Leicht<span class="point">·</span>facile','2 choix et accent de mot',false],['Schwer<span class="point">·</span>difficile','4 choix, pièges et mots longs',true]].forEach(([nom,detail,dur])=>{
+  const r=lireRecord(dur),gen=()=>serieDe(dur);
+  const b=bouton('',()=>partie(s,gen(),true,dur,gen));b.className='niveau';
+  b.innerHTML=`<strong>${nom}</strong><span>${detail}</span>`+(r?`<span>🏆 Record : ${r}/10</span>`:'');
+  s.append(b);
+ });
+ const f=faibles();
+ if(f.length){
+  const gen=()=>{const g=faibles();return melange(reserve(g.length?g:f)).slice(0,10)};
+  const b=bouton('',()=>partie(s,gen(),false,null,gen));b.className='niveau faibles';
+  b.innerHTML=`<strong>Mes sons à retravailler</strong><span>${f.map(i=>COURT[i]).join(' · ')}</span>`;
+  s.append(b);
+ }
+}
+function partie(s,liste,officielle,dur,gen){
+ const total=liste.length,resultats=[],erreurs=[];let i=0,serie=0;
+ const pastilles=()=>'<div class="points">'+liste.map((x,j)=>{const r=resultats[j];return `<span class="${r===undefined?(j===i?'actuel':''):r?'bon':'faux'}">${r===undefined?j+1:r?'✓':'✗'}</span>`}).join('')+'</div>';
+ (function suivant(){
+  if(i===total)return bilan();
+  s.innerHTML=pastilles()+`<p class="serie">${serie>1?`🔥 ${serie} d’affilée`:`${i+1}/${total}`}</p>`;
+  fondu(s);
+  question(s,liste[i],(ok,juste,paire)=>{if(!ok)erreurs.push([paire,juste]);i++;suivant()},ok=>{
+   resultats[i]=ok;serie=ok?serie+1:0;
+   s.querySelector('.points').outerHTML=pastilles();
+   s.querySelector('.retour').textContent=ok?melange(['Super!','Genau!','Prima!','Richtig!'])[0]:'Fast! Réécoutez, puis continuez.';
+   if(serie>1)s.querySelector('.serie').textContent=`🔥 ${serie} d’affilée`;
+  },true);
+ })();
+ function bilan(){
+  const score=resultats.filter(Boolean).length,part=score/total;
+  const nouveau=officielle&&score>lireRecord(dur);
+  if(nouveau)try{localStorage.setItem(CLE+(dur?'-difficile':''),score)}catch(e){}
+  s.innerHTML=`<div class="grand etoiles">${'★'.repeat(part>=.9?3:part>=.7?2:part>=.5?1:0)||'💪'}</div><h2>${score}/${total} : ${part>=.9?'Ausgezeichnet!':part>=.7?'Sehr gut!':part>=.5?'Gut!':'Weiter üben!'}</h2>`+(nouveau?'<p>🏆 Nouveau record !</p>':'');
+  if(erreurs.length){
+   s.insertAdjacentHTML('beforeend','<h3>À réécouter</h3><p>Le mot encadré était le bon. Pour l’accent, la syllabe soulignée est accentuée.</p>');
+   const vus=new Set();
+   // Rappel de la règle, une fois par son
+   const rappel=paire=>{const k=sectionDe(paire);if(k===undefined||vus.has(k))return;vus.add(k);s.insertAdjacentHTML('beforeend',`<p class="rappel"><strong>${COURT[k]}</strong> : ${gras(S[k][1])}</p>`)};
+   erreurs.forEach(([paire,juste])=>{
+    const d=document.createElement('div');d.className='paire';
+    if(!Array.isArray(paire)){
+     const x=audio(paire.mot,'cible');x.innerHTML='<span>'+paire.syl.map((y,k)=>k===paire.i?`<u><b>${y}</b></u>`:y).join('')+'</span>';
+     d.append(x);s.append(d);rappel(paire);return;
+    }
+    (PM[paire.join(' ')]||paire).forEach(m=>d.append(audio(m,net(m)===juste?'cible':'autre')));s.append(d);rappel(paire);
+   });
+   const r=bouton('Retravailler mes erreurs',()=>partie(s,melange(erreurs.map(e=>e[0])),false,dur,gen));r.className='suite';s.append(r);
+  }
+  const n=bouton('Nouvelle série',()=>partie(s,gen(),dur!==null,dur,gen));n.className='suite principal';s.append(n);
+  const c=bouton('Changer de niveau',()=>ouvrir('training'));c.className='suite';s.append(c);
+  s.scrollIntoView();fondu(s);
+ }
+}
+const vues={lernen,ueben,training};
+function ouvrir(n){
+ if(window.speechSynthesis)speechSynthesis.cancel();
+ app.innerHTML='';$('marque').hidden=n!=='lernen';vues[n]();fondu(app);
+ document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===n));
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>ouvrir(b.dataset.tab));
+function interrupteur(id,fn){$(id).onclick=()=>{const on=$(id).getAttribute('aria-checked')!=='true';$(id).setAttribute('aria-checked',on);fn(on)}}
+interrupteur('marque',on=>document.body.classList.toggle('sans',!on));
+interrupteur('sombre',on=>document.documentElement.classList.toggle('dark',on));
+if(matchMedia('(prefers-color-scheme: dark)').matches)$('sombre').click();
+ouvrir('lernen');
+</script>
+</body>
+</html>
