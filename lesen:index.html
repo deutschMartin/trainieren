@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<title>Lesen und Verstehen</title>
+<style>
+:root{
+  --bg:#f5f6f2; --paper:#fff; --ink:#202b32; --muted:#77838a; --line:#e4e9e5;
+  --accent:#a8322a; --accent-soft:#f6e3df; --blue:#2c5d7c; --blue-soft:#e2edf4;
+  --ok:#2e7d4f; --ok-soft:#e1f2e7; --bad:#b3261e; --bad-soft:#fbe4e2; --sel:#fff1b8;
+  --a2:#2e7d4f; --b1:#2c5d7c; --b2:#7a3b8f;
+  --shadow:0 3px 0 rgba(0,0,0,.12);
+  --de:"Atkinson Hyperlegible",Verdana,sans-serif;
+  --fr:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+body.dark{
+  --bg:#131a1d; --paper:#1c2529; --ink:#e6ecea; --muted:#a3b0ac; --line:#334046;
+  --accent:#e0776d; --accent-soft:#3a2523; --blue:#7fb2d4; --blue-soft:#1f2d37;
+  --ok:#6fcf97; --ok-soft:#1d3326; --bad:#f08a82; --bad-soft:#3b2120; --sel:#4a4220;
+  --a2:#6fcf97; --b1:#7fb2d4; --b2:#c99ad9; --shadow:0 3px 0 rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--de);font-size:17px;line-height:1.55;padding-bottom:70px;transition:background .3s,color .3s}
+.fr{font-family:var(--fr);font-style:italic}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
+
+/* Header */
+header{background:var(--paper);border-bottom:1px solid var(--line);transition:background-color .3s ease,border-color .3s ease}
+.top{max-width:1180px;margin:0 auto;padding:10px 26px 8px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.heading .eyebrow{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:800;color:var(--accent)}
+.heading h1{margin:1px 0 0;font-size:clamp(22px,3vw,28px);line-height:1.1;letter-spacing:-.04em}
+.heading .sub{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-style:italic;color:var(--muted);font-size:13px}
+.headtools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.headtools .pill,.headtools button.mini{box-sizing:border-box;height:32px;min-height:0;display:inline-flex;align-items:center;gap:7px;padding:0 11px;border:0;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-family:"Atkinson Hyperlegible",Verdana,sans-serif;font-size:12px;font-weight:700;line-height:1;letter-spacing:normal;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,filter .12s ease,background-color .3s,color .3s}
+.headtools .pill{cursor:default}
+.headtools button.mini{padding-right:7px}
+.headtools button.mini:active{transform:scale(.97);filter:brightness(.95)}
+.headtools .sw{position:relative;flex:none;width:34px;height:18px;border-radius:9px;background:#7b8798}
+.headtools .sw::before{content:"";position:absolute;z-index:1;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
+.headtools .sw::after{content:"";position:absolute;right:5px;top:5px;width:5px;height:5px;border:1.5px solid #fff;border-radius:50%}
+.headtools [aria-checked=true] .sw{background:#2447a8}
+.headtools [aria-checked=true] .sw::before{left:18px}
+.headtools [aria-checked=true] .sw::after{left:8px;right:auto;top:4px;width:2px;height:10px;border:0;border-radius:1px;background:#fff}
+html[data-color=none] .headtools [aria-checked=true] .sw{background:#586369}
+#colorBtn{padding-right:9px}#colorBtn .dot{width:16px;height:16px;border-radius:50%;background:var(--accent);transition:background-color .3s}
+#fontBtn{padding-right:7px}html[data-font=dys] .headtools .pill,html[data-font=dys] .headtools button.mini{font-family:Verdana,Tahoma,sans-serif}#fontMark{font-size:12px;min-width:20px;text-align:center}
+@media (prefers-reduced-motion:reduce){.headtools button.mini,.headtools .sw::before{transition:none}.headtools button.mini:active{transform:none}}
+@media (max-width:760px) and (orientation:portrait){.top{flex-wrap:wrap;gap:8px;position:relative}.heading{flex:1 1 100%}.headtools{justify-content:flex-start}}
+@media (max-width:760px){.top{padding:9px 14px 8px}.headtools{gap:5px}.headtools button.mini{padding-left:9px;gap:6px}}
+
+/* Tabs */
+/* onglets en pastilles, sans sursaut */
+@keyframes tabOn{from{background-color:transparent;color:var(--muted)}}
+nav.tabs{display:flex;justify-content:center;flex-wrap:nowrap;gap:6px;width:auto;max-width:none;margin:12px auto 10px;padding:0 10px;border:0;overflow:visible}
+nav.tabs .tab{flex:0 0 auto;min-width:0;margin:0;border:0;border-radius:999px;background:transparent;color:var(--muted);padding:7px 18px;height:auto;font-size:17px;font-weight:650;line-height:1.4;text-align:center;white-space:nowrap;-webkit-tap-highlight-color:transparent;transform:none!important;filter:none!important;box-shadow:none!important;transition:background-color .25s ease,color .25s ease}
+nav.tabs .tab:hover{color:var(--ink)}
+nav.tabs .tab.active{background:var(--accent,var(--green));color:var(--paper)}
+nav.tabs .tab:focus{outline:none!important}nav.tabs .tab:focus-visible{outline:2px solid var(--accent,var(--green))!important;outline-offset:2px}
+@media (max-width:420px){nav.tabs .tab{padding:7px 12px;font-size:16px}}
+@media (prefers-reduced-motion:reduce){nav.tabs .tab{transition:none;animation:none}}
+
+main{max-width:1200px;margin:0 auto;padding:8px 14px 20px}
+.view{animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Generic buttons */
+.btn{border:none;border-radius:12px;padding:12px 22px;font-weight:700;background:var(--accent);color:#fff;box-shadow:var(--shadow);transition:transform .08s,box-shadow .08s,opacity .2s}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn:disabled{opacity:.4;cursor:default;transform:none;box-shadow:var(--shadow)}
+.btn.sec{background:var(--paper);color:var(--ink);border:1.5px solid var(--line)}
+.menubtn{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:6px 14px;font-size:.92rem;font-weight:600;color:var(--muted)}
+.menubtn:active{transform:translateY(1px)}
+
+/* Level picker */
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;max-width:900px;margin:14px auto}
+.lvl{border:2px solid var(--line);background:var(--paper);border-radius:18px;padding:18px;text-align:left;box-shadow:var(--shadow);transition:transform .08s,box-shadow .08s}
+.lvl:active{transform:translateY(3px);box-shadow:none}
+.lvl .big{font-size:2rem;font-weight:800;line-height:1}
+.lvl .cls{display:block;margin-top:4px;color:var(--muted)}
+.lvl .desc{margin-top:8px;font-size:.95rem}
+.lvl[data-l=A2] .big{color:var(--a2)} .lvl[data-l=B1] .big{color:var(--b1)} .lvl[data-l=B2] .big{color:var(--b2)}
+.intro-line{text-align:center;color:var(--muted);margin:6px auto 0;max-width:680px}
+
+/* Doc cards */
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 12px}
+.bar h2{margin:0;font-size:1.25rem}
+.docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.doc{border:1.5px solid var(--line);background:var(--paper);border-radius:16px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:6px;position:relative;box-shadow:var(--shadow);transition:transform .08s,box-shadow .08s}
+.doc:active{transform:translateY(3px);box-shadow:none}
+.doc .type{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--accent)}
+.doc .t{font-weight:750;font-size:1.08rem;line-height:1.3;padding-right:46px}
+.doc .who{color:var(--muted);font-size:.9rem}
+.doc .axe{font-size:.88rem;color:var(--blue)}
+.ring{position:absolute;top:14px;right:14px;width:38px;height:38px}
+.ring circle{fill:none;stroke-width:4}
+.ring .bgc{stroke:var(--line)} .ring .fgc{stroke:var(--ok);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .6s}
+.ring text{font-size:10px;font-weight:700;fill:var(--muted);text-anchor:middle;dominant-baseline:central}
+.badge{display:inline-block;font-size:.72rem;font-weight:700;border-radius:6px;padding:1px 7px;border:1.5px solid currentColor}
+.badge.link{color:var(--blue)} .badge.txt{color:var(--ok)}
+
+/* Work area */
+.dochead{margin-bottom:10px}
+.dochead .t{font-size:1.25rem;font-weight:800;line-height:1.25;margin:4px 0 2px}
+.dochead .who{color:var(--muted);font-size:.92rem}
+.work{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:900px){
+  .work{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+  .reader{position:sticky;top:10px;max-height:calc(100vh - 30px)!important}
+}
+.reader{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;max-height:44vh;overflow:auto;-webkit-overflow-scrolling:touch;position:relative}
+.reader.big{max-height:none}
+.reader .rtools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.reader .rlabel{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.mini{border:1.5px solid var(--line);background:transparent;border-radius:8px;padding:3px 9px;font-size:.8rem;color:var(--muted)}
+.ctx{font-size:.95rem;color:var(--muted);margin:0 0 10px;padding:8px 10px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0}
+.ptitle{font-weight:750;margin:14px 0 4px;font-size:.98rem;color:var(--accent)}
+.para{margin:0 0 12px;font-size:1.08rem;line-height:1.7}
+.poem .sent{display:block}
+.sent{border-radius:5px;padding:1px 2px;transition:background .2s}
+.picking .sent{cursor:pointer;background:linear-gradient(transparent 92%,var(--line) 92%)}
+.picking .sent:hover{background:var(--sel)}
+.sent.chosen{background:var(--sel)!important}
+.sent.good{background:var(--ok-soft)!important;outline:1.5px solid var(--ok)}
+.sent.wrong{background:var(--bad-soft)!important;outline:1.5px solid var(--bad)}
+mark{background:var(--blue-soft);color:inherit;border-bottom:2px solid var(--blue);padding:0 2px;border-radius:3px}
+details.help{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+details.help summary{cursor:pointer;font-weight:650;color:var(--blue);font-size:.95rem}
+details.help dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+details.help dt{font-weight:700}
+details.help dd{margin:0;color:var(--muted)}
+.linkcard{display:flex;flex-direction:column;gap:8px}
+.linkcard .src{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--blue)}
+.linkcard .lt{font-size:1.2rem;font-weight:800;line-height:1.3}
+.linkcard a.btn{display:inline-block;text-decoration:none;text-align:center;background:var(--blue);align-self:flex-start}
+
+.qpane{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;min-height:380px;display:flex;flex-direction:column}
+.qtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.phase{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;font-weight:750;color:var(--accent)}
+.count{font-weight:700;color:var(--muted);font-size:.95rem}
+.progress{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:12px}
+.progress i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.consigne{color:var(--muted);margin:0 0 6px;font-size:1.02rem}
+.prompt{font-size:1.18rem;font-weight:650;line-height:1.4;margin:0 0 14px}
+.opts-list{display:flex;flex-direction:column;gap:9px}
+.opt{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 14px;text-align:left;font-size:1.03rem;transition:background .15s,border-color .15s,transform .08s}
+.opt:active{transform:translateY(2px)}
+.opt.chosen{border-color:var(--ink);background:var(--sel)}
+.opt.good{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.rf{display:flex;gap:10px}
+.rf .opt{flex:1;text-align:center;font-weight:700}
+.pickhint{margin:12px 0 0;padding:9px 12px;border-radius:10px;background:var(--blue-soft);color:var(--blue);font-size:.98rem}
+.pickhint b{font-family:var(--de);font-style:normal}
+textarea{width:100%;min-height:150px;font-size:16px;font-family:var(--fr);font-style:italic;line-height:1.5;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.spacer{flex:1;min-height:10px}
+.feedback{margin:12px 0 0;padding:11px 13px;border-radius:12px;font-size:.98rem;display:none}
+.feedback.show{display:block;animation:fade .3s}
+.feedback.ok{background:var(--ok-soft);border:1.5px solid var(--ok)}
+.feedback.ko{background:var(--bad-soft);border:1.5px solid var(--bad)}
+.feedback.info{background:var(--blue-soft);border:1.5px solid var(--blue)}
+.feedback .head{font-weight:800;margin-bottom:3px}
+.feedback .model{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.checks label{display:flex;gap:8px;align-items:flex-start;margin-top:6px;cursor:pointer}
+.checks input{margin-top:5px;width:18px;height:18px;flex:none}
+.actions{display:flex;justify-content:center;margin-top:12px}
+.actions .btn{min-width:160px}
+
+/* Result */
+.result{text-align:center;padding:30px 10px}
+.result .score{font-size:3.2rem;font-weight:850;color:var(--accent);line-height:1}
+.result p{color:var(--muted)}
+.result .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+
+/* Lernen */
+.lgrid{columns:1;column-gap:16px}
+@media (min-width:760px){.lgrid{columns:2}}
+@media (min-width:1150px){.lgrid{columns:3}}
+.lcard{break-inside:avoid;background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 16px;display:inline-block;width:100%}
+.lcard .num{display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--paper);font-weight:800;align-items:center;justify-content:center;font-size:.9rem;margin-right:8px}
+.lcard h3{margin:0 0 8px;font-size:1.15rem;display:flex;align-items:center}
+.rule{margin:8px 0;padding:8px 12px;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;font-weight:600}
+.lcard .expl{margin:6px 0;color:var(--ink)}
+.ex{margin:8px 0;padding:8px 12px;border-radius:10px;background:var(--bg);font-size:.95rem;border:1px dashed var(--line)}
+.ex .fr{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.chip{border:1.5px solid var(--blue);color:var(--blue);background:transparent;border-radius:999px;padding:4px 12px;font-weight:650;font-size:.95rem;transition:background-color .2s ease,color .2s ease}
+.chip.on{background:var(--blue);color:var(--paper)}
+.chip:active{transform:translateY(1px)}
+.chipout{min-height:1.6em;font-size:.97rem;color:var(--muted);margin-top:2px}
+.groups{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font-size:.95rem;margin-top:6px}
+.groups .g{font-weight:700}
+.vocab{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem;margin-top:6px}
+.vocab b{white-space:nowrap}
+.vocab span{color:var(--muted)}
+
+html[data-color=green] body{--accent:#1d6957;--accent-soft:#e3efe9}
+html[data-color=green] body.dark{--accent:#7fd1b4;--accent-soft:#1f3a33}
+html[data-color=blue] body{--accent:#2447a8;--accent-soft:#e5ebfb}
+html[data-color=blue] body.dark{--accent:#9db8ff;--accent-soft:#233358}
+html[data-color=none] body{--accent:#3d474c;--accent-soft:#eceeef}
+html[data-color=none] body.dark{--accent:#d5dbde;--accent-soft:#30383c}
+html[data-font=dys] body{--de:Verdana,Geneva,sans-serif;--fr:Verdana,Geneva,sans-serif;letter-spacing:.01em}
+.btn{color:var(--paper)}
+.tr{display:none}
+body.tr-on .tr{display:inline}
+.tr.block{display:none}
+body.tr-on .tr.block{display:block}
+.trbtn{border:1.5px solid var(--blue);color:var(--blue);background:transparent;border-radius:8px;padding:1px 8px;font-size:.78rem;font-weight:700;margin-left:8px;vertical-align:middle}
+body.tr-on .trbtn{background:var(--blue);color:var(--paper)}
+details.help dd .tr{color:var(--blue)}
+/* Aktuell */
+.ahead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px;margin:4px 0 6px}
+.ahead h2{margin:0;font-size:1.25rem}
+.stand{color:var(--muted);font-size:.9rem}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.fchip{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:4px 12px;font-size:.9rem;font-weight:650;color:var(--muted)}
+.fchip.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;align-items:start}
+.acard{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.acard .meta{display:flex;justify-content:space-between;gap:8px;font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.acard .rub{color:var(--accent)} .acard .dat{color:var(--muted)}
+.acard .at{font-size:1.15rem;font-weight:800;line-height:1.3}
+.acard .asrc{color:var(--muted);font-size:.9rem}
+.acard .kurz{font-size:1rem;margin:2px 0}
+.acard .lbl{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;font-weight:750;color:var(--muted);margin-top:4px}
+.kw{display:flex;flex-wrap:wrap;gap:6px}
+.kw span.k{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:2px 8px;font-size:.92rem}
+.kw span.k .tr{color:var(--blue);font-size:.88rem}
+.aq{margin:0;padding-left:20px}
+.aq li{margin:4px 0}
+.aq button{border:none;background:none;color:var(--blue);font-size:.85rem;font-weight:700;padding:0 4px;text-decoration:underline}
+.aq .ans{display:none;color:var(--ok);font-weight:600}
+.aq .ans.show{display:inline}
+.tip{font-size:.95rem;color:var(--muted);border-left:3px solid var(--blue);padding:4px 10px;background:var(--blue-soft);border-radius:0 8px 8px 0}
+.acard a.btn{text-decoration:none;text-align:center;background:var(--blue);align-self:flex-start;padding:10px 18px}
+.srcs{margin-top:22px;background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px}
+.srcs h3{margin:0 0 8px;font-size:1.1rem}
+.srcs ul{margin:0;padding-left:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px 18px}
+.srcs a{color:var(--blue);font-weight:700;text-decoration:none}
+.srcs li span{display:block;color:var(--muted);font-size:.9rem}
+/* Lernen : sous-menu et Zusammenfassung */
+@keyframes tabfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.tabfx{animation:tabfade .35s ease}
+.lmenu{display:flex;justify-content:center;gap:8px;margin:0 0 6px}
+.lmenu button{border:0;border-radius:999px;background:var(--accent-soft);color:var(--accent);padding:6px 16px;font-size:15px;font-weight:700;line-height:1.4;-webkit-tap-highlight-color:transparent;transition:background-color .25s ease,color .25s ease}
+.lmenu button.active{background:var(--accent);color:var(--paper)}
+.lmenu button:focus{outline:none}.lmenu button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bankout{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.phr{text-align:left;border:1px dashed var(--line);background:var(--bg);border-radius:10px;padding:7px 10px;font-family:var(--fr);font-style:italic;font-size:.95rem;color:var(--ink);transition:background-color .2s}
+.phr:hover{background:var(--accent-soft)}.phr.flash{background:var(--accent-soft)}
+.crbox{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;margin:4px 0 16px}
+.crh{margin:0 0 8px;font-size:1.2rem}
+.crsent{font-size:1.1rem;margin:4px 0 12px;padding:10px 12px;border-left:4px solid var(--accent);background:var(--bg);border-radius:0 10px 10px 0}
+.crdocs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.crlv>b{font-size:1.1rem}.crlv .fr{color:var(--muted)}
+.crdoc{display:block;width:100%;text-align:left;margin-top:8px;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:9px 12px;font-weight:650;transition:border-color .2s}
+.crdoc:hover{border-color:var(--accent)}.crdoc small{display:block;font-weight:500;color:var(--muted);font-size:.82rem}
+.crcols{display:grid;grid-template-columns:1fr;gap:16px}
+@media (min-width:900px){.crcols{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.crside{position:sticky;top:10px;align-self:start}}
+.crpart{margin-bottom:12px}.crpart label{display:block;margin-bottom:4px}.crpart label .fr{color:var(--muted);font-size:.92rem}
+.crpart textarea{min-height:90px}#cr-h{min-height:170px}
+.crcount{color:var(--muted);margin:0}
+.exlab{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted);margin:12px 0 2px}
+.lcard .groups{margin-top:6px}
+button,a,summary,.sent,label{-webkit-tap-highlight-color:transparent}
+button:focus{outline:none}button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#fab{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:50;border:0;background:var(--accent);color:var(--paper);border-radius:99px;padding:6px 12px;font-weight:800;font-size:13px;font-family:"Atkinson Hyperlegible",Verdana,sans-serif;opacity:.55;transition:opacity .2s ease}
+#fab:hover,#fab:active{opacity:1}
+#fab[hidden]{display:none}
+.footer{position:fixed;left:0;right:0;bottom:calc(2px + env(safe-area-inset-bottom,0px) * .3);z-index:4;display:flex;justify-content:center;pointer-events:none}
+.footer span{font-family:"Atkinson Hyperlegible",Verdana,sans-serif;font-size:10px;line-height:14px;padding:0 10px;border-radius:99px;background:var(--paper);border:1px solid var(--line);color:var(--muted);opacity:.85}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="heading"><div class="eyebrow">Deutsch · Leseverstehen</div><h1 translate="no">Lesen und Verstehen</h1><div class="sub">S’entraîner à la compréhension de l’écrit</div></div><div class="headtools"><button class="mini" id="darkBtn" role="switch" aria-checked="false" translate="no">Dunkelmodus<i class="sw" aria-hidden="true"></i></button><button class="mini" id="colorBtn" translate="no" aria-label="Farbe">Farbe<i class="dot" aria-hidden="true"></i></button><button class="mini" id="fontBtn" translate="no" aria-pressed="false">Schrift<b id="fontMark">Aa</b></button></div></div></header>
+<nav class="tabs">
+  <button class="tab active" data-tab="lernen">Lernen</button>
+  <button class="tab" data-tab="ueben">Üben</button>
+  <button class="tab" data-tab="training">Training</button>
+  <button class="tab" data-tab="aktuell">Aktuell</button>
+</nav>
+<main id="app"></main>
+<div class="footer"><span translate="no">Herr Martin</span></div>
+
+<script>
+/* ======================= DONNÉES ======================= */
+const LEVELS = {
+  A2:{cls:"Seconde", desc:"Kurze Texte, einfache Sätze, Lieder und einfache Sprache."},
+  B1:{cls:"Première", desc:"Längere Texte, Märchen, Grundrechte, Nachrichten."},
+  B2:{cls:"Terminale", desc:"Literatur, Lyrik, Interviews und Analysen."}
+};
+
+const DOCS = [
+/* ---------- A2 ---------- */
+{ id:"gedanken", lvl:"A2", kind:"text", poem:true, typ:"Volkslied",
+  title:"Die Gedanken sind frei", who:"Volkslied, um 1800", axe:"Art et pouvoir",
+  ctx:"Ein altes deutsches Lied. Viele Menschen haben es gegen Diktaturen gesungen.",
+  paras:[
+   {h:"Strophe 1", s:["Die Gedanken sind frei, wer kann sie erraten?","Sie fliehen vorbei wie nächtliche Schatten.","Kein Mensch kann sie wissen, kein Jäger erschießen","mit Pulver und Blei: Die Gedanken sind frei!"]},
+   {h:"Strophe 2", s:["Ich denke, was ich will und was mich beglücket,","doch alles in der Still', und wie es sich schicket.","Mein Wunsch und Begehren kann niemand verwehren,","es bleibet dabei: Die Gedanken sind frei!"]},
+   {h:"Strophe 3", s:["Und sperrt man mich ein im finsteren Kerker,","das alles sind rein vergebliche Werke;","denn meine Gedanken zerreißen die Schranken","und Mauern entzwei: Die Gedanken sind frei!"]}
+  ],
+  help:[["erraten","durch Nachdenken finden","deviner"],["fliehen","schnell weglaufen","fuir"],["beglücken","glücklich machen","rendre heureux"],["sich schicken","richtig, höflich sein","convenir, être convenable"],["verwehren","verbieten","refuser, interdire"],["einsperren","in ein Zimmer schließen, nicht mehr hinauslassen","enfermer"],["der Kerker","altes Wort für Gefängnis","le cachot"],["vergeblich","ohne Erfolg","vain, inutile"],["entzwei","kaputt, in zwei Teile","en deux, brisé"]],
+  qs:[
+   {p:"Vor dem Lesen", t:"qcm", q:"Lies nur den Titel. Was ist wohl das Thema des Liedes?", o:["die Freiheit","die Natur","die Liebe"], a:0, fb:"„frei“ → die Freiheit. Der Titel gibt oft schon das Thema."},
+   {p:"Globalverständnis", t:"qcm", q:"Was ist die Botschaft des Liedes?", o:["Niemand kann unsere Gedanken kontrollieren.","Man soll nachts nicht allein spazieren gehen.","Jäger sind gefährliche Menschen."], a:0, fb:"Der Refrain wiederholt es: „Die Gedanken sind frei!“"},
+   {p:"Detailverständnis", t:"rf", q:"Andere Menschen können meine Gedanken erraten.", a:false, s:"Kein Mensch kann sie wissen", fb:"„Kein Mensch“ = niemand. Achte auf Negationen!"},
+   {p:"Detailverständnis", t:"rf", q:"Der Sänger denkt, was er will.", a:true, s:"Ich denke, was ich will", fb:"Fast wörtlich im Text."},
+   {p:"Detailverständnis", t:"rf", q:"Der Sänger sagt laut alle seine Gedanken.", a:false, s:"doch alles in der Still'", fb:"„in der Still'“ = leise, für sich. „doch“ zeigt einen Gegensatz."},
+   {p:"Detailverständnis", t:"rf", q:"Im Gefängnis sind die Gedanken nicht mehr frei.", a:false, s:"denn meine Gedanken zerreißen", fb:"Die Gedanken zerreißen die Mauern: Sie bleiben frei."},
+   {p:"Wortschatz", t:"qcm", hl:"Kerker", q:"Was ist ein „Kerker“? Lies den Kontext (einsperren, Mauern).", o:["ein Gefängnis","ein Garten","eine Kirche"], a:0, fb:"Man wird „eingesperrt“, es gibt „Mauern“: ein altes Wort für Gefängnis."},
+   {p:"Wortschatz", t:"qcm", hl:"Schatten", q:"Warum sind Gedanken wie „nächtliche Schatten“?", o:["Man kann sie nicht fangen.","Sie sind böse.","Sie kommen nur am Tag."], a:0, fb:"Schatten „fliehen vorbei“: Man kann sie nicht festhalten."},
+   {p:"Zusammenfassung", t:"cr", q:"Présente le document en français en 3 ou 4 phrases : nature, thème, message.",
+    model:"Il s'agit d'un chant populaire allemand datant d'environ 1800, « Die Gedanken sind frei ». Il parle de la liberté de pensée : personne ne peut deviner ni contrôler nos pensées. Le chanteur pense ce qu'il veut, mais en silence. Même enfermé en prison, ses pensées restent libres. Le refrain répété à la fin de chaque strophe souligne ce message, ce qui explique pourquoi ce chant a été repris par des opposants aux dictatures.",
+    pts:["J'ai présenté la nature du document (chant populaire, vers 1800).","J'ai nommé le thème : la liberté de pensée.","J'ai cité au moins deux idées (personne ne devine les pensées, prison).","J'ai expliqué le rôle du refrain ou le message."]}
+  ]},
+{ id:"gg-a2", lvl:"A2", kind:"text", typ:"Gesetzestext",
+  title:"Das Grundgesetz: kurze Artikel", who:"Grundgesetz der Bundesrepublik Deutschland, 1949", axe:"Citoyenneté et mondes virtuels",
+  ctx:"Das Grundgesetz ist die Verfassung Deutschlands. Es nennt die wichtigsten Regeln und Rechte.",
+  paras:[
+   {h:"Artikel 1", s:["(1) Die Würde des Menschen ist unantastbar."]},
+   {h:"Artikel 3", s:["(1) Alle Menschen sind vor dem Gesetz gleich.","(2) Männer und Frauen sind gleichberechtigt."]},
+   {h:"Artikel 20", s:["(1) Die Bundesrepublik Deutschland ist ein demokratischer und sozialer Bundesstaat.","(2) Alle Staatsgewalt geht vom Volke aus."]}
+  ],
+  help:[["die Würde","der Wert und die Ehre jedes Menschen","la dignité"],["unantastbar","man darf sie nicht verletzen","intangible, inviolable"],["das Gesetz","eine Regel vom Staat","la loi"],["gleichberechtigt","mit den gleichen Rechten","égal en droits"],["der Bundesstaat","ein Staat aus mehreren Ländern (Bundesländern)","l'État fédéral"],["die Staatsgewalt","die Macht des Staates","le pouvoir de l'État"],["das Volk","alle Bürger und Bürgerinnen","le peuple"]],
+  qs:[
+   {p:"Vor dem Lesen", t:"qcm", q:"Was ist das Grundgesetz?", o:["die Verfassung Deutschlands","ein Schulbuch","ein Zeitungsartikel"], a:0, fb:"Siehe die kurze Einleitung über dem Text."},
+   {p:"Detailverständnis", t:"rf", q:"In Deutschland sind alle Menschen vor dem Gesetz gleich.", a:true, s:"Alle Menschen sind vor dem Gesetz gleich", fb:"Artikel 3, Absatz 1."},
+   {p:"Detailverständnis", t:"rf", q:"Männer haben mehr Rechte als Frauen.", a:false, s:"Männer und Frauen sind gleichberechtigt", fb:"gleich + Recht = die gleichen Rechte."},
+   {p:"Detailverständnis", t:"rf", q:"Deutschland ist ein Bundesstaat.", a:true, s:"demokratischer und sozialer Bundesstaat", fb:"Artikel 20, Absatz 1."},
+   {p:"Detailverständnis", t:"rf", q:"Die Macht im Staat kommt vom Volk.", a:true, s:"Alle Staatsgewalt geht vom Volke aus", fb:"Staatsgewalt = die Macht des Staates. Sie „geht vom Volke aus“."},
+   {p:"Wortschatz", t:"qcm", hl:"gleichberechtigt", q:"„gleichberechtigt“ bedeutet …", o:["Sie haben die gleichen Rechte.","Sie sind gleich alt.","Sie haben den gleichen Beruf."], a:0, fb:"gleich + berechtigt (das Recht)."},
+   {p:"Wortschatz", t:"qcm", hl:"unantastbar", q:"„unantastbar“ bedeutet hier …", o:["Niemand darf sie verletzen.","Niemand kann sie sehen.","Sie ist sehr teuer."], a:0, fb:"un- (nicht) + antasten (berühren) + -bar (möglich): man darf sie nicht berühren."},
+   {p:"Wortschatz", t:"qcm", hl:"Staatsgewalt", q:"Das Kompositum „Staatsgewalt“ besteht aus …", o:["der Staat + die Gewalt (= die Macht)","die Stadt + der Wald","der Staat + das Gehalt"], a:0, fb:"Das letzte Wort (die Gewalt) gibt den Artikel und den Hauptsinn: die Staatsgewalt."},
+   {p:"Zusammenfassung", t:"cr", q:"Présente le document en français en 3 ou 4 phrases : de quoi s'agit-il, quels principes y trouve-t-on ?",
+    model:"Il s'agit d'extraits de la Loi fondamentale allemande (Grundgesetz) de 1949, c'est-à-dire la Constitution. L'article 1 affirme que la dignité humaine est intouchable. L'article 3 pose l'égalité de tous devant la loi et l'égalité entre hommes et femmes. L'article 20 définit l'Allemagne comme un État fédéral, démocratique et social, où tout pouvoir vient du peuple.",
+    pts:["J'ai nommé le document (Grundgesetz, Constitution, 1949).","J'ai cité la dignité humaine (art. 1).","J'ai cité l'égalité (art. 3).","J'ai cité la démocratie / l'État fédéral / le pouvoir du peuple (art. 20)."]}
+  ]},
+{ id:"handy", lvl:"A2", kind:"link", typ:"Presse · Einfache Sprache",
+  title:"Handyverbot in der Schule? Forscher sagen: Das bringt nichts", who:"Apotheken Umschau (Einfache Sprache), 4. April 2025", axe:"Citoyenneté et mondes virtuels",
+  help:[["das Verbot","man darf etwas nicht tun","l'interdiction"],["der Forscher","jemand, der wissenschaftlich arbeitet","le chercheur"],["die Studie","eine wissenschaftliche Untersuchung","l'étude"],["befragen","Fragen stellen","interroger"],["herausfinden","etwas Neues entdecken","découvrir"],["die Freizeit","die Zeit ohne Schule oder Arbeit","le temps libre"],["die Schlafstörung","man schläft schlecht","le trouble du sommeil"],["das Übergewicht","man ist zu schwer","le surpoids"],["der Umgang mit","wie man etwas benutzt","l'usage de, la manière d'utiliser"]],
+  src:"Apotheken Umschau", url:"https://www.apotheken-umschau.de/einfache-sprache/nachrichten-einfache-sprache/handyverbot-in-der-schule-forscher-sagen-das-bringt-nichts-1261163.html",
+  ctx:"Ein Artikel in Einfacher Sprache aus einem deutschen Gesundheitsmagazin.",
+  qs:[
+   {p:"Vor dem Lesen", t:"qcm", q:"Lies nur den Titel. Was denken die Forscher über ein Handyverbot?", o:["Es bringt nichts.","Es ist sehr gut.","Es ist gefährlich."], a:0, fb:"„Das bringt nichts“ = es hat keinen Nutzen."},
+   {p:"Globalverständnis", t:"qcm", q:"Aus welchem Land kommen die Forscher?", o:["aus England","aus Deutschland","aus Frankreich"], a:0, fb:"Erster Abschnitt."},
+   {p:"Detailverständnis", t:"qcm", q:"Wie viele Schulen haben die Forscher untersucht?", o:["30 Schulen, davon 20 mit Handyverbot","20 Schulen, alle ohne Verbot","300 Schulen in ganz Europa"], a:0, fb:"Zahlen genau lesen: 30 Schulen, in 20 durften die Schüler keine Handys benutzen."},
+   {p:"Detailverständnis", t:"rf", q:"Mit Handyverbot sind die Schüler glücklicher.", a:false, j:"Abschnitt „Was haben die Forscher herausgefunden?“: Die Schüler sind nicht glücklicher und konzentrieren sich nicht besser.", fb:"Negation: „nicht glücklicher“."},
+   {p:"Detailverständnis", t:"rf", q:"Wenn das Handy in der Schule verboten ist, benutzen die Schüler es mehr in der Freizeit.", a:true, j:"Gleicher Abschnitt: Die Gesamtzeit mit dem Handy bleibt gleich.", fb:"Das ist der Grund, warum das Verbot nichts bringt."},
+   {p:"Detailverständnis", t:"qcm", q:"Welches Problem nennt der Artikel NICHT?", o:["Kopfschmerzen","Schlafstörungen","Übergewicht","schlechte Leistungen in der Schule"], a:0, fb:"Der Artikel nennt Angst, Depressionen, Schlafstörungen, Übergewicht und schlechte Leistungen."},
+   {p:"Wortschatz", t:"qcm", q:"„die Gesamtzeit mit dem Handy“ ist …", o:["die ganze Zeit (Schule + Freizeit)","nur die Zeit in der Schule","die Zeit ohne Handy"], a:0, fb:"gesamt = alles zusammen."},
+   {p:"Globalverständnis", t:"qcm", q:"Was schlagen deutsche Experten vor?", o:["Kinder sollen den richtigen Umgang mit dem Handy lernen.","Handys sollen überall verboten sein.","Kinder sollen erst mit 18 ein Handy bekommen."], a:0, fb:"Letzter Abschnitt: Das ist besser als ein Verbot."},
+   {p:"Zusammenfassung", t:"cr", q:"Résume l'article en français en 4 ou 5 phrases.",
+    model:"Cet article en langue simplifiée, paru dans l'Apotheken Umschau en avril 2025, présente une étude anglaise sur l'interdiction du portable à l'école. Les chercheurs ont interrogé des élèves de 30 écoles, dont 20 interdisaient le portable. Résultat : l'interdiction n'apporte rien, les élèves ne sont ni plus heureux ni plus concentrés, car ils utilisent davantage leur téléphone pendant leur temps libre. L'article rappelle toutefois les risques d'un usage excessif (troubles du sommeil, surpoids, mauvais résultats). Des experts allemands préfèrent donc apprendre aux enfants à bien utiliser leur portable plutôt que l'interdire.",
+    pts:["J'ai présenté le document (source, date, sujet).","J'ai donné les chiffres de l'étude (30 écoles, 20 avec interdiction).","J'ai expliqué le résultat et sa raison (temps libre).","J'ai cité la proposition des experts allemands."]}
+  ]},
+/* ---------- B1 ---------- */
+{ id:"sterntaler", lvl:"B1", kind:"text", typ:"Märchen",
+  title:"Die Sterntaler", who:"Brüder Grimm, Kinder- und Hausmärchen (1857)", axe:"Fictions et réalités",
+  ctx:"Ein sehr kurzes Märchen der Brüder Grimm. Ein Taler ist eine alte Münze.",
+  paras:[
+   {s:["Es war einmal ein kleines Mädchen, dem war Vater und Mutter gestorben, und es war so arm, dass es kein Kämmerchen mehr hatte, darin zu wohnen, und kein Bettchen mehr, darin zu schlafen, und endlich gar nichts mehr als die Kleider auf dem Leib und ein Stückchen Brot in der Hand, das ihm ein mitleidiges Herz geschenkt hatte.","Es war aber gut und fromm.","Und weil es so von aller Welt verlassen war, ging es im Vertrauen auf den lieben Gott hinaus ins Feld."]},
+   {s:["Da begegnete ihm ein armer Mann, der sprach: »Ach, gib mir etwas zu essen, ich bin so hungrig.«","Es reichte ihm das ganze Stückchen Brot und sagte: »Gott segne dir's«, und ging weiter.","Da kam ein Kind, das jammerte und sprach: »Es friert mich so an meinem Kopfe, schenk mir etwas, womit ich ihn bedecken kann.«","Da tat es seine Mütze ab und gab sie ihm.","Und als es noch eine Weile gegangen war, kam wieder ein Kind und hatte kein Leibchen an und fror: da gab es ihm seins;","und noch weiter, da bat eins um ein Röcklein, das gab es auch von sich hin."]},
+   {s:["Endlich gelangte es in einen Wald, und es war schon dunkel geworden, da kam noch eins und bat um ein Hemdlein, und das fromme Mädchen dachte: »Es ist dunkle Nacht, da sieht dich niemand, du kannst wohl dein Hemd weggeben«, und zog das Hemd ab und gab es auch noch hin.","Und wie es so stand und gar nichts mehr hatte, fielen auf einmal die Sterne vom Himmel, und waren lauter harte blanke Taler;","und ob es gleich sein Hemdlein weggegeben, so hatte es ein neues an, und das war vom allerfeinsten Linnen.","Da sammelte es sich die Taler hinein und war reich für sein Lebtag."]}
+  ],
+  help:[["das Kämmerchen","ein kleines Zimmer","la petite chambre"],["mitleidig","voller Mitleid, möchte helfen","compatissant"],["fromm","glaubt fest an Gott","pieux"],["verlassen","allein, ohne Hilfe","abandonné"],["jammern","laut klagen","gémir, se lamenter"],["die Mütze","man trägt sie auf dem Kopf","le bonnet"],["das Leibchen","altes Wort: ein Kleidungsstück für den Oberkörper","le corsage"],["gelangen","ankommen","parvenir, arriver"],["das Linnen","Leinen, ein feiner Stoff","le lin"],["der Taler","eine alte Münze","le thaler (pièce d'argent)"],["sein Lebtag","sein ganzes Leben lang","toute sa vie"]],
+  qs:[
+   {p:"Vor dem Lesen", t:"qcm", q:"Ein „Taler“ ist …", o:["eine alte Münze","ein kleines Tal","ein Stern"], a:0, fb:"Siehe die Einleitung: Sterntaler = Sterne, die zu Geld werden."},
+   {p:"Globalverständnis", t:"qcm", q:"Was ist die Moral des Märchens?", o:["Wer alles teilt, wird belohnt.","Man soll nachts nicht in den Wald gehen.","Arme Menschen bleiben immer arm."], a:0, fb:"Das Mädchen gibt alles – und bekommt am Ende Reichtum."},
+   {p:"Detailverständnis", t:"rf", q:"Das Mädchen lebt mit seinen Eltern.", a:false, s:"dem war Vater und Mutter gestorben", fb:"Die Eltern sind tot: Das Mädchen ist eine Waise."},
+   {p:"Detailverständnis", t:"rf", q:"Das Mädchen gibt dem armen Mann nur die Hälfte seines Brotes.", a:false, s:"Es reichte ihm das ganze Stückchen Brot", fb:"„das ganze“ ≠ die Hälfte."},
+   {p:"Detailverständnis", t:"rf", q:"Im Wald gibt das Mädchen sein Hemd weg, weil es dunkel ist und niemand es sieht.", a:true, s:"Endlich gelangte es in einen Wald", fb:"Es denkt: „Es ist dunkle Nacht, da sieht dich niemand.“"},
+   {p:"Detailverständnis", t:"rf", q:"Am Ende hat das Mädchen kein Hemd mehr.", a:false, s:"so hatte es ein neues an", fb:"Es trägt plötzlich ein neues, sehr feines Hemd."},
+   {p:"Detailverständnis", t:"qcm", q:"In welcher Reihenfolge gibt das Mädchen seine Sachen weg?", o:["Brot – Mütze – Leibchen – Röcklein – Hemd","Mütze – Brot – Hemd – Röcklein – Leibchen","Brot – Hemd – Mütze – Leibchen – Röcklein"], a:0, fb:"Erst das Brot (Mann), dann die Kleider – bis zum Hemd im dunklen Wald."},
+   {p:"Wortschatz", t:"qcm", hl:"verlassen", q:"„von aller Welt verlassen“ bedeutet …", o:["ganz allein, niemand hilft ihm","es reist um die Welt","alle Menschen lieben es"], a:0, fb:"Niemand ist mehr da: Es ist allein."},
+   {p:"Wortschatz", t:"qcm", hl:"mitleidiges", q:"Ein „mitleidiges Herz“ ist ein Mensch, der …", o:["Mitleid hat und helfen will","selbst sehr krank ist","böse und egoistisch ist"], a:0, fb:"mit + leiden: Man fühlt den Schmerz der anderen."},
+   {p:"Zusammenfassung", t:"cr", q:"Raconte l'histoire en français en 5 ou 6 phrases et dégage sa morale.",
+    model:"« Les Talers des étoiles » est un conte des frères Grimm. Une petite fille orpheline et très pauvre ne possède plus que ses vêtements et un morceau de pain. Pleine de confiance en Dieu, elle part dans les champs et donne tout ce qu'elle a : son pain à un pauvre homme, puis son bonnet, son corsage et sa jupe à des enfants qui ont froid. Dans la forêt, la nuit, elle donne même sa chemise. Alors les étoiles tombent du ciel et se transforment en pièces d'argent, et elle porte une nouvelle chemise de lin très fin. La morale : la générosité totale est récompensée ; le merveilleux vient réparer l'injustice du réel.",
+    pts:["J'ai présenté le document (conte, frères Grimm).","J'ai décrit la situation de départ (orpheline, pauvre).","J'ai résumé les dons successifs.","J'ai raconté la fin merveilleuse et formulé la morale."]}
+  ]},
+{ id:"gg-b1", lvl:"B1", kind:"text", typ:"Gesetzestext",
+  title:"Grundrechte im Alltag", who:"Grundgesetz, Artikel 3, 5 und 8 (1949)", axe:"Espace privé et espace public",
+  ctx:"Drei Artikel des Grundgesetzes über Meinung, Presse, Demonstrationen und Gleichheit.",
+  paras:[
+   {h:"Artikel 5", s:["(1) Jeder hat das Recht, seine Meinung in Wort, Schrift und Bild frei zu äußern und zu verbreiten und sich aus allgemein zugänglichen Quellen ungehindert zu unterrichten.","Die Pressefreiheit und die Freiheit der Berichterstattung durch Rundfunk und Film werden gewährleistet.","Eine Zensur findet nicht statt."]},
+   {h:"Artikel 8", s:["(1) Alle Deutschen haben das Recht, sich ohne Anmeldung oder Erlaubnis friedlich und ohne Waffen zu versammeln."]},
+   {h:"Artikel 3", s:["(3) Niemand darf wegen seines Geschlechtes, seiner Abstammung, seiner Rasse, seiner Sprache, seiner Heimat und Herkunft, seines Glaubens, seiner religiösen oder politischen Anschauungen benachteiligt oder bevorzugt werden.","Niemand darf wegen seiner Behinderung benachteiligt werden."]}
+  ],
+  help:[["äußern","sagen, zeigen","exprimer"],["verbreiten","an viele Menschen weitergeben","diffuser"],["sich unterrichten","sich informieren","s'informer"],["ungehindert","frei, ohne Hindernis","librement, sans entrave"],["der Rundfunk","Radio und Fernsehen","la radiodiffusion"],["gewährleisten","garantieren","garantir"],["die Zensur","Kontrolle der Medien durch den Staat","la censure"],["sich versammeln","zusammenkommen, z. B. für eine Demonstration","se réunir, se rassembler"],["die Abstammung","die Familie, von der man kommt","l'ascendance"],["die Anschauung","die Meinung, die Überzeugung","l'opinion, la conviction"],["benachteiligen","schlechter behandeln","défavoriser, discriminer"],["bevorzugen","besser behandeln","favoriser"]],
+  qs:[
+   {p:"Globalverständnis", t:"qcm", q:"Welche Freiheiten schützen diese Artikel?", o:["Meinungs-, Presse- und Versammlungsfreiheit, Schutz vor Diskriminierung","Reisefreiheit und Berufsfreiheit","das Recht auf Arbeit und Wohnung"], a:0, fb:"Artikel 5: Meinung und Presse – Artikel 8: Versammlung – Artikel 3: Gleichheit."},
+   {p:"Detailverständnis", t:"rf", q:"Man darf seine Meinung nur mündlich äußern.", a:false, s:"Jeder hat das Recht, seine Meinung", fb:"„in Wort, Schrift und Bild“: auch schriftlich und mit Bildern."},
+   {p:"Detailverständnis", t:"rf", q:"In Deutschland kontrolliert der Staat Zeitungen vor der Veröffentlichung.", a:false, s:"Eine Zensur findet nicht statt", fb:"Zensur = Kontrolle durch den Staat. Sie „findet nicht statt“."},
+   {p:"Detailverständnis", t:"rf", q:"Für eine friedliche Demonstration braucht man laut Artikel 8 keine Erlaubnis.", a:true, s:"ohne Anmeldung oder Erlaubnis", fb:"Aber: friedlich und ohne Waffen!"},
+   {p:"Detailverständnis", t:"rf", q:"Artikel 8 gilt für alle Menschen in Deutschland.", a:false, s:"Alle Deutschen haben das Recht", fb:"Falle! Der Text sagt „alle Deutschen“, nicht „alle Menschen“ oder „jeder“. Lies genau, wer gemeint ist."},
+   {p:"Detailverständnis", t:"rf", q:"Niemand darf wegen seiner Sprache benachteiligt werden.", a:true, s:"Niemand darf wegen seines Geschlechtes", fb:"Die Sprache steht in der Liste von Artikel 3, Absatz 3."},
+   {p:"Wortschatz", t:"qcm", hl:"bevorzugt", q:"Welches Wort im Text ist das Gegenteil von „benachteiligt“?", o:["bevorzugt","gewährleistet","versammelt"], a:0, fb:"benachteiligt = schlechter behandelt ↔ bevorzugt = besser behandelt."},
+   {p:"Wortschatz", t:"qcm", hl:"ungehindert", q:"„ungehindert“ bedeutet …", o:["frei, ohne Hindernis","mit Erlaubnis","nur am Wochenende"], a:0, fb:"un- + hindern (stoppen): ohne dass jemand einen stoppt."},
+   {p:"Wortschatz", t:"qcm", hl:"Zensur", q:"Die „Zensur“ ist …", o:["die Kontrolle von Medien durch den Staat","eine gute Note in der Schule","eine Zeitung"], a:0, fb:"Ein internationales Wort: la censure."},
+   {p:"Zusammenfassung", t:"cr", q:"Explique en français, en 4 ou 5 phrases, quels droits garantissent ces articles et quelles limites ils posent.",
+    model:"Ces trois articles de la Loi fondamentale allemande garantissent des libertés essentielles dans l'espace public. L'article 5 protège la liberté d'opinion sous toutes ses formes (parole, écrit, image), le droit de s'informer, ainsi que la liberté de la presse, de la radio et du cinéma ; la censure est interdite. L'article 8 donne aux Allemands le droit de se réunir sans déclaration ni autorisation, à condition que ce soit pacifique et sans armes. L'article 3 interdit toute discrimination, par exemple selon le sexe, l'origine, la langue, la religion, les opinions ou le handicap. On remarque des limites : la liberté de réunion concerne « tous les Allemands » et doit rester pacifique.",
+    pts:["J'ai présenté la liberté d'opinion et de presse (art. 5).","J'ai mentionné l'interdiction de la censure.","J'ai présenté la liberté de réunion et ses conditions (art. 8).","J'ai présenté l'interdiction des discriminations (art. 3)."]}
+  ]},
+{ id:"ethikrat", lvl:"B1", kind:"link", typ:"Presse · Nachrichten",
+  title:"Ethikrat gegen Social-Media-Verbot für Jugendliche", who:"ZDFheute, Dorthe Ferber, 11. Juni 2026", axe:"Citoyenneté et mondes virtuels",
+  help:[["der Ethikrat","ein Gremium für ethische Fragen","le Conseil d'éthique"],["die Stellungnahme","eine offizielle Meinung","la prise de position, l'avis"],["ablehnen","Nein sagen, gegen etwas sein","rejeter"],["fordern","deutlich verlangen","exiger, réclamer"],["die Altersgrenze","das Mindestalter","la limite d'âge"],["riskant","gefährlich","risqué"],["krankhaft","wie eine Krankheit","pathologique"],["umgehen","eine Regel nicht befolgen, einen Trick finden","contourner"],["die Behörde","ein Amt des Staates","l'autorité administrative"],["hauptverantwortlich","hat die größte Verantwortung","principal responsable"]],
+  src:"ZDFheute", url:"https://www.zdfheute.de/politik/social-media-ethikrat-stellungnahme-100.html",
+  ctx:"Der Deutsche Ethikrat ist ein Gremium von Experten. Er berät Politik und Gesellschaft bei ethischen Fragen.",
+  qs:[
+   {p:"Vor dem Lesen", t:"qcm", q:"Lies nur den Titel. Welche Position hat der Ethikrat?", o:["Er ist gegen ein Social-Media-Verbot für Jugendliche.","Er will Social Media für alle verbieten.","Er hat noch keine Meinung."], a:0, fb:"„gegen“ steht schon im Titel."},
+   {p:"Detailverständnis", t:"qcm", q:"Wie viele 10- bis 17-Jährige nutzen soziale Medien riskant oder krankhaft?", o:["mehr als ein Viertel","etwa die Hälfte","fast alle"], a:0, fb:"Mehr als ein Viertel = über 25 %."},
+   {p:"Detailverständnis", t:"rf", q:"Laut dem Ethikrat sind soziale Medien nur gefährlich.", a:false, j:"Der Vorsitzende Helmut Frister sagt: Soziale Medien sind auch ein Ort für Austausch und Wissen.", fb:"„nur“ ist oft eine Falle!"},
+   {p:"Detailverständnis", t:"qcm", q:"Was gilt in Australien?", o:["Seit Dezember 2025 sind Social-Media-Konten für unter 16-Jährige verboten.","Seit 2020 ist Social Media für alle verboten.","Dort gibt es keine Regeln."], a:0, fb:"Australien war das erste Land mit einem solchen Verbot."},
+   {p:"Detailverständnis", t:"rf", q:"In Australien funktioniert das Verbot perfekt.", a:false, j:"Laut Behörden hat etwa ein Drittel der Kinder weiterhin Zugang; die VPN-Nutzung ist stark gestiegen.", fb:"Das Verbot wird oft umgangen."},
+   {p:"Detailverständnis", t:"qcm", q:"Welche Parteien fordern in Deutschland eine Altersgrenze für unter 14-Jährige?", o:["CDU, SPD und Grüne","nur die SPD","keine Partei"], a:0, fb:"Namen und Zahlen genau suchen."},
+   {p:"Detailverständnis", t:"qcm", q:"Wie umgehen Jugendliche ein Verbot? (laut Artikel)", o:["über Freunde, ältere Geschwister oder VPN-Dienste","sie kaufen ein neues Handy","sie fragen die Lehrer"], a:0, fb:"Das ist ein Argument gegen ein pauschales Verbot."},
+   {p:"Detailverständnis", t:"rf", q:"Für den Ethikrat gibt es auch Risiken außerhalb sozialer Medien, z. B. KI-Chatbots, Messenger und Online-Spiele.", a:true, j:"Judith Simon nennt generative KI, Messenger wie WhatsApp und Online-Spiele mit Chatfunktion.", fb:"Deshalb „greift ein Verbot zu kurz“."},
+   {p:"Globalverständnis", t:"qcm", q:"Wer ist laut Helmut Frister hauptverantwortlich?", o:["die Eltern","die Schulen","die Plattformen allein"], a:0, fb:"Der Staat soll die Eltern unterstützen, z. B. mit Digitalpaten."},
+   {p:"Wortschatz", t:"qcm", q:"„ein Verbot umgehen“ bedeutet …", o:["einen Weg finden, um die Regel nicht zu befolgen","um ein Gebäude herumgehen","ein Verbot beschließen"], a:0, fb:"Achtung: úmgehen (mit etwas umgehen) ≠ umgéhen (eine Regel umgehen)."},
+   {p:"Zusammenfassung", t:"cr", q:"Fais un compte rendu en français (6 à 8 phrases) : présentation, constat, position du Ethikrat, arguments, propositions.",
+    model:"Cet article de ZDFheute (juin 2026) présente l'avis du Conseil d'éthique allemand sur l'interdiction des réseaux sociaux aux jeunes. Le constat est inquiétant : plus d'un quart des 10-17 ans en ont un usage risqué ou pathologique et y rencontrent haine, violence et fausses informations. Pourtant, le Ethikrat rejette une interdiction générale, car les réseaux sont aussi des lieux d'échange et de savoir. Il s'appuie sur l'exemple australien : depuis décembre 2025, les comptes des moins de 16 ans y sont interdits, mais environ un tiers des enfants y ont toujours accès, notamment grâce aux VPN. De plus, les risques existent aussi ailleurs : IA générative, messageries, jeux en ligne. Le Conseil propose donc un concept de protection gradué, une responsabilité accrue des plateformes et des règles européennes plus strictes. Les parents restent les premiers responsables, mais doivent être mieux aidés.",
+    pts:["J'ai présenté l'article (source, date, sujet).","J'ai donné le constat chiffré.","J'ai expliqué la position du Ethikrat et au moins deux arguments (Australie, contournement, autres risques).","J'ai mentionné les propositions et le rôle des parents."]}
+  ]},
+/* ---------- B2 ---------- */
+{ id:"kafka", lvl:"B2", kind:"text", typ:"Literatur · Kurzprosa",
+  title:"Kleine Fabel und Gibs auf!", who:"Franz Kafka (1883–1924), zwei Kurztexte um 1920–1922", axe:"Fictions et réalités",
+  ctx:"Zwei sehr kurze Texte von Franz Kafka, aus dem Nachlass veröffentlicht. Lies beide und vergleiche sie.",
+  paras:[
+   {h:"Kleine Fabel", s:["„Ach“, sagte die Maus, „die Welt wird enger mit jedem Tag.","Zuerst war sie so breit, dass ich Angst hatte,","ich lief weiter und war glücklich, dass ich endlich rechts und links in der Ferne Mauern sah,","aber diese langen Mauern eilen so schnell aufeinander zu, dass ich schon im letzten Zimmer bin,","und dort im Winkel steht die Falle, in die ich laufe.“","– „Du musst nur die Laufrichtung ändern“, sagte die Katze und fraß sie."]},
+   {h:"Gibs auf!", s:["Es war sehr früh am Morgen, die Straßen rein und leer, ich ging zum Bahnhof.","Als ich eine Turmuhr mit meiner Uhr verglich, sah ich, dass es schon viel später war, als ich geglaubt hatte,","ich musste mich sehr beeilen,","der Schrecken über diese Entdeckung ließ mich im Weg unsicher werden,","ich kannte mich in dieser Stadt noch nicht sehr gut aus,","glücklicherweise war ein Schutzmann in der Nähe, ich lief zu ihm und fragte ihn atemlos nach dem Weg.","Er lächelte und sagte: »Von mir willst du den Weg erfahren?«","»Ja«, sagte ich, »da ich ihn selbst nicht finden kann.«","»Gibs auf, gibs auf«, sagte er und wandte sich mit einem großen Schwunge ab, so wie Leute, die mit ihrem Lachen allein sein wollen."]}
+  ],
+  help:[["eng","schmal, mit wenig Platz","étroit"],["aufeinander zueilen","schnell näher kommen","se rapprocher vite"],["der Winkel","die Ecke","le coin"],["die Falle","ein Gerät, um Tiere zu fangen","le piège"],["fressen","essen (bei Tieren)","manger, dévorer (animal)"],["die Turmuhr","die Uhr an einem Turm","l'horloge (d'un clocher)"],["sich auskennen","wissen, wo alles ist","s'y retrouver, connaître les lieux"],["der Schutzmann","altes Wort für Polizist","l'agent de police"],["atemlos","ohne Luft, weil man gerannt ist","hors d'haleine"],["sich abwenden","sich umdrehen und weggehen","se détourner"]],
+  qs:[
+   {p:"Vor dem Lesen", t:"qcm", q:"Was ist eine Fabel normalerweise?", o:["eine kurze Geschichte mit Tieren und einer Lehre","ein langer Roman über eine Familie","ein Zeitungsartikel über Tiere"], a:0, fb:"Bei Kafka ist die „Lehre“ allerdings sehr ungewöhnlich …"},
+   {p:"Detailverständnis", t:"rf", q:"Am Anfang hat die Maus Angst, weil die Welt so groß ist.", a:true, s:"Zuerst war sie so breit", fb:"„so breit, dass ich Angst hatte“."},
+   {p:"Detailverständnis", t:"rf", q:"Die Maus ist froh, als sie Mauern sieht.", a:true, s:"war glücklich, dass ich endlich", fb:"Die Mauern geben zuerst Sicherheit – dann werden sie zur Gefahr."},
+   {p:"Globalverständnis", t:"qcm", q:"Was ist zynisch an der Antwort der Katze?", o:["Ihr Rat klingt logisch, aber sie frisst die Maus sofort: Es gibt keinen Ausweg.","Die Katze hilft der Maus wirklich.","Die Katze hat Angst vor der Falle."], a:0, fb:"Vorne die Falle, hinten die Katze: Jede Richtung führt in den Tod."},
+   {p:"Detailverständnis", t:"rf", q:"Der Erzähler in „Gibs auf!“ ist zu früh am Bahnhof.", a:false, s:"dass es schon viel später war", fb:"Es ist viel später, als er dachte."},
+   {p:"Detailverständnis", t:"rf", q:"Der Erzähler kennt die Stadt gut.", a:false, s:"ich kannte mich in dieser Stadt noch nicht sehr gut aus", fb:"„sich auskennen“ + Negation."},
+   {p:"Detailverständnis", t:"rf", q:"Der Schutzmann zeigt ihm den Weg.", a:false, s:"»Gibs auf, gibs auf«", fb:"Er hilft nicht – er lacht und wendet sich ab."},
+   {p:"Globalverständnis", t:"qcm", q:"Was haben beide Texte gemeinsam?", o:["Eine Figur sucht einen Ausweg, und eine Autorität gibt eine absurde Antwort.","Beide spielen in einem Wald.","Beide haben ein glückliches Ende."], a:0, fb:"Maus/Katze, Erzähler/Schutzmann: Orientierungslosigkeit und Ohnmacht – typisch „kafkaesk“."},
+   {p:"Wortschatz", t:"qcm", hl:"Schutzmann", q:"Ein „Schutzmann“ ist …", o:["ein Polizist","ein Soldat","ein Lehrer"], a:0, fb:"Der Mann, der die Bürger schützt: altes Wort für Polizist."},
+   {p:"Wortschatz", t:"qcm", hl:"Winkel", q:"„im Winkel“ bedeutet hier …", o:["in der Ecke","im Garten","im Licht"], a:0, fb:"Ein Winkel ist auch ein Begriff aus der Mathematik (l'angle)."},
+   {p:"Zusammenfassung", t:"cr", q:"Présente et compare les deux textes en français (6 à 8 phrases).",
+    model:"Ces deux textes très courts de Franz Kafka, publiés après sa mort, mettent en scène un personnage pris au piège. Dans « Petite fable », une souris raconte que le monde se rétrécit : d'abord effrayée par l'immensité, elle s'est réjouie de voir des murs, mais ceux-ci se rapprochent et la conduisent vers un piège. Le chat lui conseille de changer de direction… et la mange. Dans « Renonce ! », un narrateur en retard et perdu dans une ville inconnue demande son chemin à un agent de police, qui lui répond seulement de renoncer et se détourne en riant. Dans les deux cas, une figure d'autorité donne une réponse absurde ou cynique au lieu d'aider. Les textes expriment l'angoisse, l'absence d'issue et la solitude de l'individu face à un monde incompréhensible, ce qu'on appelle « kafkaïen ».",
+    pts:["J'ai présenté les deux textes (Kafka, textes brefs).","J'ai résumé la fable (murs, piège, chat).","J'ai résumé « Gibs auf ! » (retard, agent, réponse).","J'ai dégagé les points communs (autorité absurde, pas d'issue)."]}
+  ]},
+{ id:"heine", lvl:"B2", kind:"text", poem:true, typ:"Lyrik",
+  title:"Nachtgedanken (Auszüge)", who:"Heinrich Heine, 1844", axe:"Territoire et mémoire",
+  ctx:"Heinrich Heine lebte ab 1831 im Exil in Paris. In diesem Gedicht denkt er an Deutschland und an seine Mutter in Hamburg.",
+  paras:[
+   {h:"Strophe 1", s:["Denk ich an Deutschland in der Nacht,","Dann bin ich um den Schlaf gebracht,","Ich kann nicht mehr die Augen schließen,","Und meine heißen Tränen fließen."]},
+   {h:"Strophe 2", s:["Die Jahre kommen und vergehn!","Seit ich die Mutter nicht gesehn,","Zwölf Jahre sind schon hingegangen;","Es wächst mein Sehnen und Verlangen."]},
+   {h:"(…)", s:["Nach Deutschland lechzt' ich nicht so sehr,","Wenn nicht die Mutter dorten wär';","Das Vaterland wird nie verderben,","Jedoch die alte Frau kann sterben."]},
+   {h:"Letzte Strophe", s:["Gottlob! durch meine Fenster bricht","Französisch heitres Tageslicht;","Es kommt mein Weib, schön wie der Morgen,","Und lächelt fort die deutschen Sorgen."]}
+  ],
+  help:[["um den Schlaf gebracht","kann nicht schlafen","privé de sommeil"],["die Träne","Wasser aus den Augen, wenn man weint","la larme"],["vergehen","vorbeigehen, zu Ende gehen","passer, s'écouler"],["das Sehnen","die Sehnsucht","le désir ardent, la nostalgie"],["lechzen nach","sehr stark wünschen","aspirer ardemment à"],["das Vaterland","das Heimatland","la patrie"],["verderben","kaputtgehen, schlecht werden","périr, se gâter"],["heiter","hell und fröhlich","serein, gai"],["das Weib","altes Wort für Ehefrau","l'épouse (vieilli)"]],
+  qs:[
+   {p:"Vor dem Lesen", t:"qcm", q:"Wo schreibt Heine dieses Gedicht?", o:["im Exil in Paris","in Hamburg bei seiner Mutter","in Berlin"], a:0, fb:"Siehe Einleitung: Exil in Paris seit 1831."},
+   {p:"Detailverständnis", t:"rf", q:"Wenn der Dichter nachts an Deutschland denkt, kann er nicht schlafen.", a:true, s:"Dann bin ich um den Schlaf gebracht", fb:"„um den Schlaf gebracht“ = er verliert den Schlaf."},
+   {p:"Detailverständnis", t:"rf", q:"Er hat seine Mutter vor kurzem gesehen.", a:false, s:"Zwölf Jahre sind schon hingegangen", fb:"Zwölf Jahre ohne die Mutter."},
+   {p:"Detailverständnis", t:"rf", q:"Er sehnt sich vor allem nach seiner Mutter, weniger nach dem Vaterland.", a:true, s:"Wenn nicht die Mutter dorten wär'", fb:"Konditionalsatz: Ohne die Mutter würde er sich nicht so sehr nach Deutschland sehnen."},
+   {p:"Detailverständnis", t:"rf", q:"Am Ende bleibt der Dichter traurig.", a:false, s:"Und lächelt fort die deutschen Sorgen", fb:"Seine Frau „lächelt die Sorgen fort“: Die Stimmung kippt."},
+   {p:"Globalverständnis", t:"qcm", q:"Welcher Gegensatz strukturiert das Gedicht?", o:["Nacht, Deutschland, Sorgen ↔ Tag, Frankreich, Heiterkeit","Sommer ↔ Winter","Stadt ↔ Land"], a:0, fb:"„in der Nacht“ (Strophe 1) ↔ „Französisch heitres Tageslicht“ (letzte Strophe)."},
+   {p:"Globalverständnis", t:"qcm", q:"Was bedeuten die Verse „Das Vaterland wird nie verderben, / Jedoch die alte Frau kann sterben“?", o:["Das Land bleibt, aber die Mutter ist alt: Die Zeit drängt.","Deutschland wird bald untergehen.","Die Mutter ist schon gestorben."], a:0, fb:"„jedoch“ markiert den Gegensatz zwischen dem dauerhaften Land und der vergänglichen Mutter."},
+   {p:"Wortschatz", t:"qcm", hl:"lechzt'", q:"„nach etwas lechzen“ bedeutet …", o:["etwas sehr stark wünschen","etwas hassen","etwas vergessen"], a:0, fb:"Ursprünglich: großen Durst haben."},
+   {p:"Wortschatz", t:"qcm", hl:"Sehnen", q:"„das Sehnen und Verlangen“ drückt aus …", o:["eine starke Sehnsucht","eine große Wut","Müdigkeit"], a:0, fb:"Zwei fast synonyme Wörter verstärken das Gefühl."},
+   {p:"Zusammenfassung", t:"cr", q:"Présente et analyse le poème en français (5 à 7 phrases).",
+    model:"« Pensées nocturnes » est un poème de Heinrich Heine écrit en 1844, pendant son exil à Paris. Le poète explique que penser à l'Allemagne la nuit l'empêche de dormir et le fait pleurer. On comprend ensuite que sa nostalgie concerne surtout sa mère, qu'il n'a pas vue depuis douze ans : la patrie, elle, ne disparaîtra pas, mais sa vieille mère peut mourir. Le poème repose sur une opposition entre la nuit allemande, liée aux soucis et à la douleur, et la lumière gaie du jour français. À la fin, l'arrivée de sa femme chasse ces « soucis allemands ». Le premier vers est devenu célèbre et est souvent cité pour exprimer une inquiétude sur l'état de l'Allemagne.",
+    pts:["J'ai présenté le poème (Heine, 1844, exil à Paris).","J'ai expliqué l'insomnie et la nostalgie.","J'ai montré le rôle de la mère.","J'ai analysé l'opposition nuit/jour, Allemagne/France et la chute."]}
+  ]},
+{ id:"zeitzeugen", lvl:"B2", kind:"link", typ:"Interview",
+  title:"Zum Ende der Zeitzeugenschaft", who:"bpb.de (werkstatt.bpb.de), Interview mit Dagi Knellessen, 24. März 2025", axe:"Territoire et mémoire",
+  help:[["der Zeitzeuge","jemand, der eine Epoche selbst erlebt hat","le témoin (de l'époque)"],["der/die Überlebende","jemand, der überlebt hat","le/la survivant(e)"],["die Zäsur","ein tiefer Einschnitt","la rupture, la césure"],["die Begegnung","das Treffen","la rencontre"],["die Quelle","ein Dokument aus der Vergangenheit","la source"],["der Zwangsarbeiter","Mensch, der arbeiten musste","le travailleur forcé"],["die Erinnerungskultur","wie eine Gesellschaft sich erinnert","la culture de la mémoire"],["die Leugnung","sagen, dass etwas nicht passiert ist","la négation, le négationnisme"],["der Beleg","der Beweis","la preuve"]],
+  src:"Bundeszentrale für politische Bildung", url:"https://www.bpb.de/lernen/digitale-bildung/werkstatt/560477/zum-ende-der-zeitzeugenschaft/",
+  ctx:"Die Historikerin Dagi Knellessen spricht darüber, wie man an den Holocaust erinnern kann, wenn es bald keine Zeitzeugen mehr gibt.",
+  qs:[
+   {p:"Vor dem Lesen", t:"qcm", q:"Was ist ein Zeitzeuge / eine Zeitzeugin?", o:["eine Person, die ein historisches Ereignis selbst erlebt hat","ein Uhrmacher","ein Richter in einem Prozess"], a:0, fb:"die Zeit + der Zeuge (le témoin): un témoin de l'époque."},
+   {p:"Globalverständnis", t:"qcm", q:"Um welche Textsorte handelt es sich?", o:["ein Interview","ein Gedicht","eine Werbung"], a:0, fb:"Fragen der bpb, Antworten der Historikerin."},
+   {p:"Detailverständnis", t:"rf", q:"Die Überlebenden, die heute noch sprechen können, waren damals Erwachsene.", a:false, j:"Sie waren damals Kinder und sind heute etwa 90 Jahre alt.", fb:"Deshalb wird es bald keine Zeitzeugen mehr geben."},
+   {p:"Detailverständnis", t:"qcm", q:"Was haben persönliche Begegnungen mit Zeitzeugen bewirkt?", o:["Sie haben Geschichte personalisiert und Empathie geweckt.","Sie haben Schulbücher ersetzt.","Sie haben die Forschung gestoppt."], a:0, fb:"Ein Gesicht, eine Stimme: Geschichte wird persönlich."},
+   {p:"Detailverständnis", t:"qcm", q:"Wie viele Interviews enthält das Visual History Archive der Shoah Foundation?", o:["über 55.000","etwa 600","genau 26"], a:0, fb:"600 Interviews und 26 Länder betreffen ein anderes Projekt (Zwangsarbeit)."},
+   {p:"Detailverständnis", t:"rf", q:"Für Knellessen ersetzen die Archive die direkten Gespräche vollständig.", a:false, j:"Sie sagt, dass ihr persönlich durch den Verlust der direkten Gespräche etwas Grundlegendes fehlt.", fb:"Archive sind wichtig, aber kein vollständiger Ersatz."},
+   {p:"Detailverständnis", t:"qcm", q:"Seit wann ist Oral History in der Geschichtswissenschaft etabliert?", o:["seit den 1980er Jahren","seit 1945","seit 2020"], a:0, fb:"Sie richtete den Blick auf Alltags- und Sozialgeschichte."},
+   {p:"Detailverständnis", t:"rf", q:"Gegen Holocaustleugnung helfen laut Knellessen vor allem harte Fakten und Belege.", a:true, j:"Abschnitt über Revisionismus und Social Media: harte Fakten, Belege und ein faktenbasiertes Storytelling.", fb:"Den Leugnern geht es um Macht, nicht um Erkenntnis."},
+   {p:"Wortschatz", t:"qcm", q:"Eine „Zäsur“ ist …", o:["ein tiefer Einschnitt, ein Wendepunkt","eine Feier","ein Archiv"], a:0, fb:"Internationales Wort: une césure, une rupture."},
+   {p:"Wortschatz", t:"qcm", q:"„Ambiguitätstoleranz“ bedeutet …", o:["aushalten, dass verschiedene Geschichten und Deutungen nebeneinander existieren","alles tolerieren, auch Lügen","nur eine Wahrheit akzeptieren"], a:0, fb:"Ambiguität = Mehrdeutigkeit; Toleranz = Akzeptanz."},
+   {p:"Zusammenfassung", t:"cr", q:"Fais un compte rendu en français (7 à 9 phrases) : présentation, problème, solutions, limites, conclusion.",
+    model:"Cet entretien, publié en mars 2025 par la Bundeszentrale für politische Bildung, donne la parole à l'historienne Dagi Knellessen sur la fin de l'ère des témoins de la Shoah. Elle y voit une rupture majeure : les derniers survivants, enfants à l'époque, ont aujourd'hui environ 90 ans. Les rencontres personnelles rendaient l'histoire concrète et suscitaient l'empathie. Pour l'avenir, elle mise sur les sources écrites et visuelles et surtout sur les archives d'entretiens, comme les plus de 55 000 témoignages de la Shoah Foundation, ainsi que sur de nouveaux formats numériques comme des projections en 3D. Elle reconnaît pourtant que la disparition des échanges directs crée un manque profond. Elle plaide aussi, en classe, pour laisser coexister des histoires familiales différentes sans les hiérarchiser. Enfin, face au négationnisme amplifié par les réseaux sociaux, elle recommande des faits solides et un récit fondé sur des preuves.",
+    pts:["J'ai présenté le document (entretien, bpb, 2025, historienne).","J'ai expliqué le problème (disparition des témoins).","J'ai cité les solutions (archives, oral history, formats numériques).","J'ai mentionné les limites et la lutte contre le négationnisme."]}
+  ]}
+];
+
+/* ======================= UTILITAIRES ======================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const store = {
+  get(k,d){try{const v=localStorage.getItem("lesen."+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem("lesen."+k,JSON.stringify(v))}catch(e){}}
+};
+const shuffle = a => {a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const allSents = d => d.paras.flatMap(p=>p.s);
+const sentIndex = (d,frag) => allSents(d).findIndex(x=>x.includes(frag));
+
+const state = {tab:"lernen", ueben:{lvl:null,doc:null}, run:null, trainLvl:null};
+
+/* ======================= DARK MODE ======================= */
+const darkBtn = $("#darkBtn");
+function applyDark(on){document.body.classList.toggle("dark",on);darkBtn.setAttribute("aria-checked",on)}
+const COLORS=["red","green","blue","none"];
+function setColor(c){document.documentElement.dataset.color=COLORS.includes(c)?c:"red"}
+setColor(store.get("farbe","red"));
+$("#colorBtn").onclick=()=>{const c=COLORS[(COLORS.indexOf(document.documentElement.dataset.color)+1)%COLORS.length];setColor(c);store.set("farbe",c)};
+function setFont(d){document.documentElement.dataset.font=d?"dys":"std";$("#fontBtn").setAttribute("aria-pressed",d);$("#fontMark").textContent=d?"Dys":"Aa"}
+setFont(store.get("dys",false));
+$("#fontBtn").onclick=()=>{const d=document.documentElement.dataset.font!=="dys";setFont(d);store.set("dys",d)};
+applyDark(store.get("dark",false));
+darkBtn.onclick=()=>{const on=!document.body.classList.contains("dark");applyDark(on);store.set("dark",on)};
+
+/* ======================= ÜBERSETZUNG ======================= */
+function applyTr(on){document.body.classList.toggle("tr-on",on);document.querySelectorAll(".trbtn").forEach(b=>b.textContent=on?"FR ✓":"FR")}
+applyTr(store.get("tr",false));
+function toggleTr(){const on=!document.body.classList.contains("tr-on");applyTr(on);store.set("tr",on)}
+document.addEventListener("click",e=>{const b=e.target.closest(".trbtn");if(b){e.preventDefault();e.stopPropagation();toggleTr()}});
+const trs = fr => fr?`<span class="tr fr"> — ${esc(fr)}</span>`:"";
+
+/* ======================= TABS ======================= */
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));
+  state.tab=b.dataset.tab; state.run=null; render();
+});
+function render(){
+  const app=$("#app");
+  app.innerHTML="";
+  const v=document.createElement("div"); v.className="view"; app.appendChild(v);
+  if(state.tab==="lernen") renderLernen(v);
+  else if(state.tab==="ueben") renderUeben(v);
+  else if(state.tab==="training") renderTraining(v);
+  else renderAktuell(v);
+  applyTr(document.body.classList.contains("tr-on"));
+  window.scrollTo({top:0});
+}
+
+/* ======================= LERNEN ======================= */
+const W = {
+ "Wer?":"Qui ? → les personnes, institutions, auteurs des citations.",
+ "Was?":"Quoi ? → l'événement, le fait, le sujet principal.",
+ "Wo?":"Où ? → le pays, la ville, le lieu.",
+ "Wann?":"Quand ? → dates, durées : seit, bis, im Jahr…",
+ "Warum?":"Pourquoi ? → cherche weil, denn, da, deshalb.",
+ "Wie?":"Comment ? → la manière, les moyens.",
+ "Wie viele?":"Combien ? → chiffres, pourcentages : ein Viertel, die Hälfte, Prozent."
+};
+const KOMP = {
+ "Social-Media-Verbot":"Social Media + das Verbot → <b>das</b> Social-Media-Verbot",
+ "Staatsgewalt":"der Staat + s + die Gewalt → <b>die</b> Staatsgewalt",
+ "Versammlungsfreiheit":"die Versammlung + s + die Freiheit → <b>die</b> Versammlungsfreiheit",
+ "Gesamtzeit":"gesamt + die Zeit → <b>die</b> Gesamtzeit",
+ "Zeitzeugenschaft":"die Zeit + der Zeuge + -schaft → <b>die</b> Zeitzeugenschaft"
+};
+const KONN = {
+ "weil":"parce que (verbe à la fin)","denn":"car","deshalb":"c'est pourquoi","trotzdem":"malgré tout",
+ "obwohl":"bien que","jedoch":"cependant","außerdem":"de plus","stattdessen":"au lieu de cela","also":"donc"
+};
+function chipsHTML(map,id){
+  return `<div class="chips">${Object.keys(map).map(k=>`<button class="chip" data-g="${id}" data-k="${esc(k)}">${esc(k)}</button>`).join("")}</div><div class="chipout fr" id="out-${id}">Touche un mot.</div>`;
+}
+function renderStrat(v){
+  v.innerHTML=`<p class="intro-line fr">Les stratégies pour comprendre un texte authentique, du titre au compte rendu.</p><div class="lgrid" style="margin-top:14px">
+  <div class="lcard"><h3><span class="num">1</span>Vor dem Lesen: Hypothesen</h3>
+    <div class="rule">Titel, Quelle, Datum, Bild, Textsorte</div>
+    <p class="expl fr">Avant de lire, observe tout ce qui entoure le texte et fais des hypothèses : de quoi va-t-on parler ? Qui écrit ? Pour qui ? Pour informer, convaincre, divertir ?</p>
+    <div class="ex">„Handyverbot in der Schule? Forscher sagen: Das bringt nichts“<br><span class="fr">→ thème : portable et école · position : contre l'interdiction · source : une étude.</span></div></div>
+
+  <div class="lcard"><h3><span class="num">2</span>Erst global, dann im Detail</h3>
+    <div class="rule">1. Lesen: das Thema · 2. Lesen: die Details</div>
+    <p class="expl fr">Première lecture rapide pour le sens général. Deuxième lecture ciblée pour les noms, chiffres et dates. Ne bloque pas sur chaque mot inconnu : continue, le contexte t'aidera.</p>
+    <div class="exlab">Beispiel</div><div class="ex"><b>„Handyverbot in der Schule? Forscher sagen: Das bringt nichts“</b><br>
+    <span class="fr">1<sup>re</sup> lecture → thème : interdire le portable à l'école ; résultat : ça ne sert à rien.</span><br>
+    <span class="fr">2<sup>e</sup> lecture → détails : chercheurs anglais · 30 écoles, dont 20 avec interdiction · le temps passé sur le portable reste le même.</span></div></div>
+
+  <div class="lcard"><h3><span class="num">3</span>Die W-Fragen</h3>
+    <div class="rule">Wer? Was? Wo? Wann? Warum? Wie?</div>
+    <p class="expl fr">Un article de presse répond presque toujours à ces questions, souvent dès le premier paragraphe.</p>
+    ${chipsHTML(W,"w")}
+    <div class="exlab">Beispiel</div><div class="ex">Am 8. Dezember 2026 hat der Landtag in Magdeburg Ulrich Siegmund im zweiten Wahlgang zum Ministerpräsidenten gewählt.</div>
+    <div class="groups"><span class="g">Wer?</span><span>der Landtag → Ulrich Siegmund</span><span class="g">Was?</span><span>die Wahl zum Ministerpräsidenten</span><span class="g">Wo?</span><span>in Magdeburg (Sachsen-Anhalt)</span><span class="g">Wann?</span><span>am 8. Dezember 2026</span><span class="g">Wie?</span><span>im zweiten Wahlgang</span></div></div>
+
+  <div class="lcard"><h3><span class="num">4</span>Wörter erschließen</h3>
+    <div class="rule">Internationale Wörter · Wortfamilien · Komposita</div>
+    <p class="expl fr">Beaucoup de mots ressemblent au français ou à l'anglais : die Studie, digital, die Zensur, die Generation. Les familles de mots aident aussi : frei → die Freiheit → befreien.</p>
+    <p class="expl fr">Un mot composé se lit de droite à gauche : le <b>dernier</b> mot donne le sens principal et le genre.</p>
+    ${chipsHTML(KOMP,"k")}
+    <div class="exlab">Beispiel</div><div class="ex">„Eine <b>Zensur</b> findet nicht statt.“ <span class="fr">→ la censure (mot international)</span><br>
+    „Die <b>Gedanken</b> sind frei.“ <span class="fr">→ denken (penser) → der Gedanke : la pensée (famille de mots)</span><br>
+    „die <b>Altersgrenze</b>“ <span class="fr">→ das Alter + die Grenze : la limite d'âge (mot composé, féminin comme Grenze)</span></div></div>
+
+  <div class="lcard"><h3><span class="num">5</span>Konnektoren zeigen die Logik</h3>
+    <div class="rule">Grund · Folge · Gegensatz · Ergänzung</div>
+    <div class="groups"><span class="g">Grund</span><span>weil, denn, da</span><span class="g">Folge</span><span>deshalb, darum, also</span><span class="g">Gegensatz</span><span>aber, doch, jedoch, trotzdem, obwohl</span><span class="g">Ergänzung</span><span>außerdem, auch, zudem</span><span class="g">Alternative</span><span>stattdessen, statt … zu</span></div>
+    ${chipsHTML(KONN,"c")}
+    <div class="exlab">Beispiel</div><div class="ex">Das Verbot bringt nichts, <b>denn</b> die Schüler nutzen das Handy mehr in der Freizeit.<br><span class="fr">→ cause : pourquoi l'interdiction ne sert à rien</span></div>
+    <div class="ex">Viele Eltern wünschen sich ein Verbot. <b>Trotzdem</b> lehnt der Ethikrat es ab.<br><span class="fr">→ opposition : le Conseil d'éthique dit non malgré tout</span></div>
+    <div class="ex">Australien hat ein Verbot eingeführt. <b>Deshalb</b> diskutiert auch Deutschland darüber.<br><span class="fr">→ conséquence : le débat allemand vient de l'exemple australien</span></div></div>
+
+  <div class="lcard"><h3><span class="num">6</span>Wer spricht? Meinungen erkennen</h3>
+    <div class="rule">laut + Dativ · nach Angaben von · Konjunktiv I</div>
+    <p class="expl fr">La presse rapporte souvent les paroles des autres. Repère qui parle et ce qu'il pense : sagen, meinen, fordern (exiger), befürworten (être pour), ablehnen (rejeter).</p>
+    <div class="ex">„Ein Mindestalter <b>sei</b> nicht geeignet.“<br><span class="fr">→ Konjunktiv I : c'est l'avis d'une personne, pas forcément celui du journaliste.</span></div>
+    <div class="ex"><b>Laut</b> den Forschern bringt ein Verbot keinen Vorteil.<br><span class="fr">→ selon les chercheurs : l'information vient d'eux</span></div>
+    <div class="ex">CDU, SPD und Grüne <b>fordern</b> eine Altersgrenze; der Ethikrat <b>lehnt</b> ein pauschales Verbot <b>ab</b>.<br><span class="fr">→ deux positions opposées : qui exige quoi, qui rejette quoi</span></div></div>
+
+  <div class="lcard"><h3><span class="num">7</span>Richtig oder falsch? Begründen!</h3>
+    <div class="rule">Immer die genaue Textstelle zitieren</div>
+    <p class="expl fr">Une réponse sans citation ne compte pas. Attention aux pièges :</p>
+    <div class="ex">Negationen: nicht, kein, niemand, nie<br>Mengen: alle ≠ einige · mehr als ein Viertel ≠ die Hälfte<br>Personen: „alle Deutschen“ ≠ „alle Menschen“<br>Wörter wie „nur“ oder „immer“ in der Aussage</div>
+    <div class="exlab">Beispiel</div><div class="ex"><span class="fr">Texte :</span> „Alle Deutschen haben das Recht, sich … friedlich und ohne Waffen zu versammeln.“<br>
+    <span class="fr">Affirmation :</span> Alle Menschen in Deutschland dürfen demonstrieren.<br>
+    <b>Falsch</b> – „Alle Deutschen haben das Recht …“<br><span class="fr">→ le texte parle des Allemands, pas de toutes les personnes vivant en Allemagne.</span></div>
+    <div class="ex"><span class="fr">Texte :</span> „Mehr als ein Viertel der 10- bis 17-Jährigen nutzt soziale Medien riskant.“<br>
+    <span class="fr">Affirmation :</span> Die Hälfte der Jugendlichen nutzt soziale Medien riskant.<br>
+    <b>Falsch</b> – „mehr als ein Viertel“ <span class="fr">→ plus de 25 %, pas 50 %.</span></div></div>
+
+  <div class="lcard"><h3><span class="num">8</span>Die Zusammenfassung auf Französisch</h3>
+    <div class="rule">Einleitung · Hauptteil · Schluss</div>
+    <p class="expl fr">Présente le document, donne les idées essentielles reliées entre elles, puis le but de l'auteur. Reformule en français : ne recopie pas et ne traduis pas mot à mot.</p>
+    <button class="menubtn" id="goCR">Méthode complète et atelier →</button></div>
+
+  <div class="lcard"><h3><span class="num">9</span>Pressewortschatz</h3>
+    <div class="rule">Wörter, die man in jedem Artikel findet <button class="trbtn">FR</button></div>
+    <div class="vocab">
+      <b>die Studie</b><span>eine wissenschaftliche Untersuchung<span class="tr fr"> — l'étude</span></span>
+      <b>die Umfrage</b><span>man fragt viele Menschen nach ihrer Meinung<span class="tr fr"> — le sondage</span></span>
+      <b>laut (+ Dat.)</b><span>nach Meinung von, wie … sagt<span class="tr fr"> — selon</span></span>
+      <b>fordern</b><span>etwas laut und deutlich verlangen<span class="tr fr"> — exiger, réclamer</span></span>
+      <b>befürworten</b><span>für etwas sein<span class="tr fr"> — approuver, être favorable à</span></span>
+      <b>ablehnen</b><span>gegen etwas sein, Nein sagen<span class="tr fr"> — rejeter, refuser</span></span>
+      <b>die Maßnahme</b><span>eine konkrete Aktion, um ein Problem zu lösen<span class="tr fr"> — la mesure</span></span>
+      <b>das Gesetz</b><span>eine Regel vom Staat<span class="tr fr"> — la loi</span></span>
+      <b>die Stellungnahme</b><span>eine offizielle Meinung zu einem Thema<span class="tr fr"> — la prise de position</span></span>
+      <b>der Experte / die Expertin</b><span>jemand, der ein Thema sehr gut kennt<span class="tr fr"> — l'expert(e)</span></span>
+    </div></div>
+  </div>`;
+  const gc=$("#goCR");if(gc)gc.onclick=()=>{const b=document.querySelector('.lmenu button[data-s="cr"]');if(b)b.click();window.scrollTo({top:0,behavior:"smooth"})};
+  const maps={w:W,k:KOMP,c:KONN};
+  v.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{
+    const g=c.dataset.g;
+    v.querySelectorAll(`.chip[data-g="${g}"]`).forEach(x=>x.classList.toggle("on",x===c));
+    const out=$("#out-"+g);
+    out.innerHTML=maps[g][c.dataset.k];
+    out.classList.toggle("fr",g!=="k");
+  });
+}
+
+/* ======================= LERNEN : MENU ======================= */
+const lState={sub:"strat"};
+function renderLernen(v){
+  v.innerHTML=`<div class="lmenu"><button data-s="strat">Lesestrategien</button><button data-s="cr">Zusammenfassung</button></div><div id="lbody"></div>`;
+  const body=$("#lbody");
+  const show=s=>{lState.sub=s;v.querySelectorAll(".lmenu button").forEach(b=>b.classList.toggle("active",b.dataset.s===s));
+    body.classList.remove("tabfx");void body.offsetWidth;body.classList.add("tabfx");
+    if(s==="cr")renderCR(body);else renderStrat(body);applyTr(document.body.classList.contains("tr-on"))};
+  v.querySelectorAll(".lmenu button").forEach(b=>b.onclick=()=>{if(b.dataset.s!==lState.sub)show(b.dataset.s)});
+  show(lState.sub);
+}
+
+/* ======================= ZUSAMMENFASSUNG ======================= */
+const CR_BANK = {
+ "Nature du document":["Il s'agit d'un article de presse paru dans … le …","Ce document est un extrait de … écrit par …","Il s'agit d'une interview de … accordée à …","Ce texte est un poème / un conte / un extrait de loi …"],
+ "Thème et problématique":["Le texte traite de …","Il aborde la question de …","Le document pose le problème de …","Il s'interroge sur …"],
+ "Organiser":["Tout d'abord, …","Ensuite, …","Par ailleurs, …","Cependant, …","En effet, …","C'est pourquoi …","Enfin, …"],
+ "Rapporter les propos":["Selon …,","D'après l'auteur, …","Le journaliste rapporte que …","X affirme / explique / souligne que …","X dénonce / critique …","X propose de …"],
+ "But de l'auteur":["L'auteur cherche à informer le lecteur sur …","Le but est de faire réfléchir à …","Il veut convaincre que …","Le texte dénonce …","Il s'agit de divertir / d'émouvoir …"],
+ "Ton et point de vue":["Le ton est neutre / objectif.","Le ton est ironique / critique.","Le texte est engagé / alarmant.","L'auteur semble enthousiaste / inquiet / sceptique.","On sent une certaine nostalgie / colère."]
+};
+const CR_FEHLER = [
+ {s:"Le texte dit que « Die Schüler sind nicht glücklicher ».",a:"Recopie de l'allemand",fb:"Le compte rendu se fait en français : on reformule, on ne recopie pas le texte."},
+ {s:"Les chercheurs ont demandé des élèves de 30 écoles.",a:"Traduction mot à mot",fb:"« befragen » a été calqué. En français : « ont interrogé des élèves ». Traduire n'est pas comprendre."},
+ {s:"À mon avis, il faut interdire le portable, car il rend les élèves accros.",a:"Avis personnel non demandé",fb:"Le compte rendu rapporte le document. Ton avis n'a sa place que si la consigne le demande."},
+ {s:"Les portables sont apparus dans les années 1990 et ont transformé toute la société.",a:"Connaissance extérieure",fb:"Ce n'est pas dans le texte. Analyser n'est pas broder : on part des informations du document."},
+ {s:"30 écoles. 20 interdisent le portable. Élèves pas plus heureux. Experts allemands.",a:"Liste sans liens",fb:"Les informations sont justes mais juxtaposées. Il faut des phrases et des connecteurs (car, c'est pourquoi, cependant)."},
+ {s:"Le journaliste se moque ouvertement des chercheurs anglais.",a:"Interprétation inventée",fb:"Rien dans le texte ne l'indique. L'implicite doit toujours s'appuyer sur un indice du document."},
+ {s:"Il s'agit d'un article en langue simplifiée paru dans l'Apotheken Umschau en avril 2025, qui présente une étude anglaise.",a:"Correct",fb:"Bonne introduction : nature, source, date et thème."},
+ {s:"L'article montre que l'interdiction est inutile, car les élèves utilisent davantage leur portable pendant leur temps libre.",a:"Correct",fb:"L'idée est reformulée et reliée à sa cause par « car »."},
+ {s:"Selon le Conseil d'éthique, une interdiction générale serait inefficace, notamment parce que les jeunes la contournent.",a:"Correct",fb:"Les propos sont attribués (« Selon … ») et reformulés, avec un lien logique."},
+ {s:"Le Ethikrat est contre le Verbot, car die Jugendlichen umgehen es.",a:"Recopie de l'allemand",fb:"Mélange de français et d'allemand : chaque mot doit être reformulé en français."}
+];
+const CR_CATS=["Correct","Recopie de l'allemand","Traduction mot à mot","Avis personnel non demandé","Connaissance extérieure","Liste sans liens","Interprétation inventée"];
+const crState={doc:null};
+
+function renderCR(v){
+  v.innerHTML=`<p class="intro-line fr">Rédiger le compte rendu en français : la méthode, les pièges, des formules et un atelier pour s'entraîner sur les documents de la page.</p>
+  <div class="lgrid" style="margin-top:14px">
+   <div class="lcard"><h3><span class="num">1</span>Übersetzen ist nicht verstehen</h3>
+    <div class="rule">Reformuler en français, avec ses propres mots</div>
+    <p class="expl fr">On ne recopie pas le texte allemand et on ne traduit pas phrase par phrase : c'est la preuve qu'on n'a pas compris. On reformule les idées et on les relie entre elles, au lieu de les aligner une à une.</p>
+    <div class="ex"><span class="fr">✗ « Les chercheurs ont demandé des élèves. »</span><br><span class="fr">✓ « Les chercheurs ont interrogé des élèves. »</span></div></div>
+   <div class="lcard"><h3><span class="num">2</span>Aufbau</h3>
+    <div class="rule">Einleitung · Hauptteil · Schluss</div>
+    <p class="expl fr"><b>Introduction :</b> nature du document, titre, auteur, source, date, thème.<br><b>Développement :</b> les informations essentielles, dans l'ordre logique du document, reliées par des connecteurs. Les faits simples comptent aussi : les oublier laisse penser qu'on ne les a pas compris.<br><b>Conclusion :</b> le but de l'auteur et l'intention du document, sans répéter le développement.</p>
+    <div class="exlab">Beispiel</div><div class="ex fr"><b>Introduction :</b> Il s'agit d'un article en langue simplifiée paru dans l'Apotheken Umschau en avril 2025, qui présente une étude anglaise sur l'interdiction du portable à l'école.<br>
+    <b>Développement :</b> Tout d'abord, … Ensuite, … Cependant, …<br>
+    <b>Conclusion :</b> L'article cherche à montrer qu'éduquer à un bon usage du portable serait plus utile qu'une interdiction.</div></div>
+   <div class="lcard"><h3><span class="num">3</span>Das Implizite</h3>
+    <div class="rule">Point de vue, ton, sous-entendus</div>
+    <p class="expl fr">Au-delà des faits, on repère qui parle, ce qu'il pense, et sur quel ton (neutre, ironique, critique, engagé). C'est le niveau attendu à partir de B1+ et surtout en B2.</p>
+    <div class="ex fr">Chaque interprétation s'appuie sur un indice du texte : un mot, une citation, une comparaison.</div>
+    <div class="exlab">Beispiel</div><div class="ex">„Du musst nur die Laufrichtung ändern“, sagte die Katze und fraß sie.<br>
+    <span class="fr">→ Le conseil semble raisonnable, mais le chat mange la souris aussitôt : le ton est cynique et la fable n'offre aucune issue. L'indice : le contraste entre la parole et l'acte.</span></div></div>
+   <div class="lcard"><h3><span class="num">4</span>Analysieren, nicht ausschmücken</h3>
+    <div class="rule">Rester fidèle au document</div>
+    <p class="expl fr">On ne complète pas avec ce qu'on sait déjà du sujet et on ne développe pas ce que le document ne dit pas. On rapporte d'abord ses informations ; une brève mise en contexte reste possible à la fin.</p>
+    <div class="exlab">Beispiel</div><div class="ex"><span class="fr">✗ « La Bundeswehr a été créée en 1955 et le service militaire a été suspendu en 2011. »</span><br>
+    <span class="fr">→ vrai, mais absent du document : c'est de la broderie.</span><br>
+    <span class="fr">✓ « Selon l'article, seuls 23 % des sondés seraient prêts à servir eux-mêmes. »</span></div></div>
+   <div class="lcard"><h3><span class="num">5</span>Was erwartet wird</h3>
+    <div class="rule">Selon le niveau</div>
+    <div class="groups"><span class="g">A2</span><span class="fr">le thème et les informations simples : qui, quoi, où, quand.</span><span class="g">B1</span><span class="fr">les idées principales et quelques détails, reliés logiquement ; qui dit quoi.</span><span class="g">B2</span><span class="fr">en plus : le point de vue, le ton, l'implicite et le but de l'auteur.</span></div></div>
+   <div class="lcard"><h3><span class="num">6</span>Formulierungshilfen</h3>
+    <div class="rule">Des formules pour chaque partie</div>
+    <p class="expl fr">Touche une rubrique pour voir des formules. Dans l'atelier, un toucher les insère dans ton texte.</p>
+    ${crBankHTML("bk")}</div>
+  </div>
+
+  <section class="crbox" id="fj"></section>
+  <section class="crbox" id="atelier"></section>`;
+  bindBank(v,"bk",null);
+  renderFehler($("#fj"));
+  renderAtelier($("#atelier"));
+}
+function crBankHTML(id){
+  return `<div class="chips">${Object.keys(CR_BANK).map((k,i)=>`<button class="chip${i===0?" on":""}" data-bk="${id}" data-k="${esc(k)}">${esc(k)}</button>`).join("")}</div>
+  <div class="bankout" id="out-${id}">${CR_BANK[Object.keys(CR_BANK)[0]].map(x=>`<button class="phr">${esc(x)}</button>`).join("")}</div>`;
+}
+function bindBank(root,id,onPick){
+  const out=root.querySelector("#out-"+id);
+  const fill=k=>{out.innerHTML=CR_BANK[k].map(x=>`<button class="phr">${esc(x)}</button>`).join("");
+    out.querySelectorAll(".phr").forEach(b=>b.onclick=()=>{if(onPick)onPick(b.textContent);else{b.classList.add("flash");setTimeout(()=>b.classList.remove("flash"),400)}})};
+  root.querySelectorAll(`.chip[data-bk="${id}"]`).forEach(c=>c.onclick=()=>{root.querySelectorAll(`.chip[data-bk="${id}"]`).forEach(x=>x.classList.toggle("on",x===c));fill(c.dataset.k)});
+  fill(Object.keys(CR_BANK)[0]);
+}
+function renderFehler(box){
+  const list=shuffle(CR_FEHLER).slice(0,6);let i=0,score=0;
+  const step=()=>{
+    if(i===list.length){box.innerHTML=`<h3 class="crh">Fehlerjagd</h3><div class="result" style="padding:16px 0"><div class="score">${score}/${list.length}</div><p class="fr">${score>=5?"Tu repères bien les pièges.":"Relis les quatre règles ci-dessus, puis recommence."}</p><div class="row"><button class="btn" id="fjAgain">Nochmal</button></div></div>`;$("#fjAgain").onclick=()=>renderFehler(box);return}
+    const it=list[i];const opts=shuffle([it.a,...shuffle(CR_CATS.filter(c=>c!==it.a)).slice(0,3)]);
+    box.innerHTML=`<h3 class="crh">Fehlerjagd</h3><div class="qtop"><span class="phase">Phrase de compte rendu</span><span class="count">${i+1}/${list.length}</span></div>
+     <p class="consigne fr">Cette phrase de compte rendu est-elle correcte ? Sinon, quel est le défaut ?</p>
+     <p class="crsent fr">« ${esc(it.s)} »</p>
+     <div class="opts-list">${opts.map(o=>`<button class="opt">${esc(o)}</button>`).join("")}</div>
+     <div class="feedback" id="fjfb"></div><div class="actions"><button class="btn" id="fjgo" style="display:none">Weiter</button></div>`;
+    box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      if(box.dataset.done==="1")return;box.dataset.done="1";
+      const ok=b.textContent===it.a;if(ok)score++;
+      box.querySelectorAll(".opt").forEach(x=>{if(x.textContent===it.a)x.classList.add("good");else if(x===b)x.classList.add("wrong")});
+      const fb=$("#fjfb");fb.className="feedback show "+(ok?"ok":"ko");fb.innerHTML=`<div class="head">${ok?"Richtig!":"Nicht ganz – "+esc(it.a)}</div><span class="fr">${esc(it.fb)}</span>`;
+      const g=$("#fjgo");g.style.display="";g.onclick=()=>{i++;step()};
+    });
+    box.dataset.done="0";
+  };
+  step();
+}
+function renderAtelier(box){
+  const d=crState.doc?DOCS.find(x=>x.id===crState.doc):null;
+  if(!d){
+    box.innerHTML=`<h3 class="crh">Atelier</h3><p class="consigne fr">Choisis un document de la page, rédige ton compte rendu en trois parties, puis compare-le avec la proposition.</p>
+    <div class="crdocs">${Object.keys(LEVELS).map(l=>`<div class="crlv"><b>${l}</b> <span class="fr">${LEVELS[l].cls}</span>${DOCS.filter(x=>x.lvl===l).map(x=>`<button class="crdoc" data-id="${x.id}">${esc(x.title)}<small>${esc(x.typ)}</small></button>`).join("")}</div>`).join("")}</div>`;
+    box.querySelectorAll(".crdoc").forEach(b=>b.onclick=()=>{crState.doc=b.dataset.id;renderAtelier(box);box.scrollIntoView({behavior:"smooth",block:"start"})});
+    return;
+  }
+  const cr=d.qs.find(q=>q.t==="cr");
+  const key="crdraft."+d.id, draft=store.get(key,{e:"",h:"",s:""});
+  const hints={
+    e:{t:"Einleitung",p:"Nature, titre, auteur, source, date, thème.",ph:"Il s'agit d'…"},
+    h:{t:"Hauptteil",p:d.lvl==="A2"?"Les informations essentielles : qui, quoi, où, quand.":d.lvl==="B1"?"Les idées principales dans l'ordre, reliées par des connecteurs ; qui dit quoi.":"Les idées principales et leurs liens, les points de vue, le ton.",ph:"Tout d'abord, …"},
+    s:{t:"Schluss",p:"Le but de l'auteur, l'intention du document.",ph:"L'auteur cherche à …"}};
+  box.innerHTML=`<h3 class="crh">Atelier</h3>
+   <div class="bar"><button class="menubtn" id="crBack">← Dokumente</button><span class="fr" style="color:var(--muted)">${esc(d.lvl)} · ${esc(d.typ)}</span></div>
+   <div class="dochead"><div class="t">${esc(d.title)}</div><div class="who">${esc(d.who)}</div></div>
+   <p class="consigne fr">${esc(cr.q)} ${d.kind==="link"?"Ouvre d'abord l'article.":"Relis d'abord le texte dans Üben."}</p>
+   ${d.kind==="link"?`<a class="btn" style="display:inline-block;text-decoration:none;background:var(--blue);margin-bottom:12px" href="${d.url}" target="_blank" rel="noopener">Artikel öffnen ↗</a>`:`<button class="menubtn" id="crRead" style="margin-bottom:12px">Text lesen</button>`}
+   <div class="crcols">
+    <div>${["e","h","s"].map(k=>`<div class="crpart"><label for="cr-${k}"><b>${hints[k].t}</b> <span class="fr">${hints[k].p}</span></label><textarea id="cr-${k}" data-k="${k}" lang="fr" placeholder="${esc(hints[k].ph)}">${esc(draft[k]||"")}</textarea></div>`).join("")}
+     <p class="crcount fr" id="crCount"></p></div>
+    <div class="crside"><div class="lbl">Formulierungshilfen</div><p class="fr" style="margin:2px 0 6px;color:var(--muted);font-size:.92rem">Touche une formule pour l'insérer dans la partie active.</p>${crBankHTML("ab")}</div>
+   </div>
+   <div class="feedback" id="crfb"></div>
+   <div class="actions"><button class="btn" id="crGo">Vergleichen</button></div>`;
+  let active=box.querySelector("#cr-e");
+  const tas=[...box.querySelectorAll("textarea")];
+  const count=()=>{const n=tas.reduce((a,t)=>a+(t.value.trim()?t.value.trim().split(/\s+/).length:0),0);$("#crCount").textContent=`${n} mots`+(d.lvl==="A2"?" · objectif : 40 à 80":d.lvl==="B1"?" · objectif : 80 à 140":" · objectif : 120 à 200")};
+  tas.forEach(t=>{t.onfocus=()=>active=t;t.oninput=()=>{const o={};tas.forEach(x=>o[x.dataset.k]=x.value);store.set(key,o);count()}});
+  count();
+  bindBank(box,"ab",txt=>{const t=active;const ins=txt.replace(/ ?…\s*$/,"").replace(/…/g,"").trim()+" ";t.setRangeText((t.value&&!/\s$/.test(t.value.slice(0,t.selectionStart))&&t.selectionStart>0?" ":"")+ins,t.selectionStart,t.selectionEnd,"end");t.dispatchEvent(new Event("input"))});
+  $("#crBack").onclick=()=>{crState.doc=null;renderAtelier(box)};
+  const rb=$("#crRead");if(rb)rb.onclick=()=>{state.tab="ueben";document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.tab==="ueben"));state.ueben.lvl=d.lvl;startUeben(d)};
+  $("#crGo").onclick=()=>{
+    const fb=$("#crfb");fb.className="feedback show info";
+    fb.innerHTML=`<div class="head">Vorschlag</div><div class="fr">${esc(cr.model)}</div>
+     <div class="model checks"><b>Je me relis</b>${[...cr.pts,"J'ai reformulé en français, sans recopier ni traduire mot à mot.","Je n'ai rien ajouté que le document ne dit pas.","J'ai relié les idées avec des connecteurs."].map(p=>`<label><input type="checkbox"><span class="fr">${esc(p)}</span></label>`).join("")}</div>`;
+    $("#crGo").textContent="Erneut vergleichen";fb.scrollIntoView({behavior:"smooth",block:"nearest"});
+  };
+}
+
+/* ======================= ÜBEN ======================= */
+function levelPicker(v,onPick,title){
+  v.insertAdjacentHTML("beforeend",`<p class="intro-line fr">${title}</p><div class="levels">${Object.entries(LEVELS).map(([k,l])=>`
+    <button class="lvl" data-l="${k}"><span class="big">${k}</span><span class="cls fr">${l.cls}</span><div class="desc">${l.desc}</div></button>`).join("")}</div>`);
+  v.querySelectorAll(".lvl").forEach(b=>b.onclick=()=>onPick(b.dataset.l));
+}
+function ring(pct){
+  const r=15,c=2*Math.PI*r,off=c*(1-pct/100);
+  return `<svg class="ring" viewBox="0 0 38 38"><circle class="bgc" cx="19" cy="19" r="${r}"/><circle class="fgc" cx="19" cy="19" r="${r}" stroke-dasharray="${c}" stroke-dashoffset="${off}"/><text x="19" y="19">${pct?pct+"%":""}</text></svg>`;
+}
+function renderUeben(v){
+  const u=state.ueben;
+  if(state.run && state.run.mode==="ueben"){renderRun(v);return}
+  if(!u.lvl){levelPicker(v,l=>{u.lvl=l;render()},"Choisis ton niveau. Les documents vont du plus simple au plus difficile.");return}
+  const docs=DOCS.filter(d=>d.lvl===u.lvl);
+  v.innerHTML=`<div class="bar"><button class="menubtn" id="back">← Niveaus</button><h2>${u.lvl} · <span class="fr" style="font-weight:400">${LEVELS[u.lvl].cls}</span></h2></div>
+  <div class="docs">${docs.map(d=>{const best=store.get("best."+d.id,0);return `
+    <button class="doc" data-id="${d.id}">${ring(best)}
+      <span class="type">${esc(d.typ)}</span>
+      <span class="t">${esc(d.title)}</span>
+      <span class="who">${esc(d.who)}</span>
+      <span class="axe fr">${esc(d.axe)}</span>
+      <span>${d.kind==="link"?'<span class="badge link">Artikel online</span>':'<span class="badge txt">Text auf der Seite</span>'}</span>
+    </button>`}).join("")}</div>`;
+  $("#back").onclick=()=>{u.lvl=null;render()};
+  v.querySelectorAll(".doc").forEach(b=>b.onclick=()=>startUeben(DOCS.find(d=>d.id===b.dataset.id)));
+}
+function startUeben(d){
+  state.run={mode:"ueben", doc:d, items:d.qs.map(q=>({d,q})), i:0, score:0, max:d.qs.filter(q=>q.t!=="cr").length, big:false};
+  render();
+}
+
+/* ======================= TRAINING ======================= */
+function renderTraining(v){
+  if(state.run && state.run.mode==="training"){renderRun(v);return}
+  levelPicker(v,l=>startTraining(l),"Training : 10 questions tirées au hasard dans les textes du niveau, score sur 10.");
+}
+function startTraining(lvl){
+  const pool=[];
+  DOCS.filter(d=>d.lvl===lvl && d.kind==="text").forEach(d=>d.qs.forEach((q,k)=>{if(q.t!=="cr")pool.push({d,q,key:d.id+":"+k})}));
+  const recent=store.get("recent."+lvl,[]);
+  let fresh=shuffle(pool.filter(x=>!recent.includes(x.key)));
+  if(fresh.length<10) fresh=fresh.concat(shuffle(pool.filter(x=>recent.includes(x.key)))).slice(0,10);
+  const items=fresh.slice(0,10);
+  store.set("recent."+lvl,recent.concat(items.map(x=>x.key)).slice(-14));
+  state.run={mode:"training", lvl, items, i:0, score:0, max:items.length, big:false};
+  render();
+}
+
+/* ======================= AKTUELL ======================= */
+const STAND = "12. Dezember 2026";
+const NEWS = [
+{ rub:"Politik", dat:"8. Dezember 2026", src:"ZDFheute", lv:["B1","B2"], axe:"Citoyenneté et mondes virtuels",
+  title:"Ulrich Siegmund zum Ministerpräsidenten gewählt",
+  url:"https://www.zdfheute.de/politik/deutschland/sachsen-anhalt-wahl-ministerpraesident-siegmund-afd-100.html",
+  kurz:"Im Landtag von Sachsen-Anhalt wurde der AfD-Politiker Ulrich Siegmund im zweiten Wahlgang zum Ministerpräsidenten gewählt. Er bekam 44 von 83 Stimmen, also die absolute Mehrheit. Zum ersten Mal führt die AfD eine Landesregierung. Die Partei gilt in Sachsen-Anhalt als gesichert rechtsextrem.",
+  kw:[["der Landtag","le parlement régional"],["der Wahlgang","le tour de scrutin"],["die Stimme","la voix"],["die absolute Mehrheit","la majorité absolue"],["der Ministerpräsident","le ministre-président"],["vereidigen","faire prêter serment"],["rechtsextrem","d'extrême droite"],["die Opposition","l'opposition"]],
+  qs:[["In welchem Wahlgang wurde Siegmund gewählt?","im zweiten Wahlgang"],["Wie viele Stimmen bekam er?","44 von 83 Stimmen (absolute Mehrheit)"],["Warum ist diese Wahl historisch?","Er ist der erste AfD-Ministerpräsident eines Bundeslandes."]],
+  tip:"Lien avec la séquence sur la démocratie : en Allemagne, ce n'est pas le peuple mais le Landtag qui élit le ministre-président."},
+{ rub:"Bildung", dat:"8. September 2026", src:"ZDFheute", lv:["B1"], axe:"Identités et échanges",
+  title:"Pisa-Studie: Deutschland so schlecht wie nie",
+  url:"https://www.zdfheute.de/wissen/pisa-studie-2025-ergebnisse-deutschland-tiefstand-ranking-100.html",
+  kurz:"Die neue Pisa-Studie zeigt: Die 15-Jährigen in Deutschland haben in Naturwissenschaften, Lesen und Mathematik die schlechtesten Ergebnisse seit Beginn der Studie. Aus Deutschland nahmen rund 6.700 Schülerinnen und Schüler an etwa 250 Schulen teil. Deutschland liegt nur noch im Durchschnitt der OECD-Länder.",
+  kw:[["die Studie","l'étude"],["das Ergebnis","le résultat"],["abschneiden","obtenir un résultat"],["der Durchschnitt","la moyenne"],["der Tiefstand","le niveau le plus bas"],["die Naturwissenschaften","les sciences"],["die Basiskompetenz","la compétence de base"]],
+  qs:[["Wie alt sind die getesteten Schüler?","15 Jahre alt"],["Wie viele Schüler aus Deutschland haben teilgenommen?","rund 6.700, an etwa 250 Schulen"],["In welchen drei Bereichen wurde getestet?","Naturwissenschaften, Lesen und Mathematik"]],
+  tip:"Selon l'OCDE, la part des élèves qui survolent les textes et répondent vite mais faux a presque doublé entre 2018 et 2025. Prends le temps de lire !"},
+{ rub:"Digitales", dat:"8. Dezember 2026", src:"Euronews", lv:["A2","B1"], axe:"Citoyenneté et mondes virtuels",
+  title:"Merriam-Webster: „Doomscrolling“ wird Wort des Jahres 2026",
+  url:"https://de.euronews.com/2026/12/08/merriam-webster-doomscrolling-wird-wort-des-jahres-2026",
+  kurz:"Das amerikanische Wörterbuch Merriam-Webster hat „Doomscrolling“ zum Wort des Jahres 2026 gewählt. Das Wort verbindet „doom“ (Unheil) und „scroll“: Man scrollt immer weiter durch schlechte Nachrichten. Das Wort wurde während der Pandemie und der Lockdowns sehr bekannt.",
+  kw:[["das Wörterbuch","le dictionnaire"],["das Wort des Jahres","le mot de l'année"],["küren","élire, désigner"],["die Schlagzeile","le gros titre"],["das Kofferwort","le mot-valise"],["die Pandemie","la pandémie"]],
+  qs:[["Wer hat das Wort des Jahres gewählt?","das Wörterbuch Merriam-Webster"],["Aus welchen zwei Wörtern besteht „Doomscrolling“?","doom (Unheil) + scroll"],["Wann wurde das Wort bekannt?","während der Pandemie und der Lockdowns"]],
+  tip:"À relier au document A2 sur l'interdiction du portable à l'école : et toi, combien de temps passes-tu à scroller ?"},
+{ rub:"Umwelt", dat:"Juli 2026", src:"Umweltbundesamt", lv:["B1"], axe:"Innovations scientifiques et responsabilité",
+  title:"Junge Menschen schauen zunehmend pessimistisch in die Zukunft",
+  url:"https://www.umweltbundesamt.de/presse/pressemitteilungen/junge-menschen-schauen-zunehmend-pessimistisch-in",
+  kurz:"Eine Studie des Umweltbundesamtes zeigt: Für junge Menschen zwischen 14 und 22 Jahren wird Umwelt- und Klimaschutz weniger wichtig. Nur noch etwa ein Drittel findet das Thema „sehr wichtig“ – 2021 war es noch die Hälfte. Befragt wurden im Dezember 2025 über 1.300 junge Menschen.",
+  kw:[["das Umweltbundesamt","l'Agence fédérale de l'environnement"],["der Klimaschutz","la protection du climat"],["an Bedeutung verlieren","perdre de l'importance"],["befragen","interroger"],["repräsentativ","représentatif"],["pessimistisch","pessimiste"]],
+  qs:[["Wie alt sind die befragten jungen Menschen?","zwischen 14 und 22 Jahren"],["Wie viele finden Klimaschutz „sehr wichtig“?","nur noch etwa ein Drittel (2021: die Hälfte)"],["Wann und wie viele wurden befragt?","im Dezember 2025, 1.311 Personen"]],
+  tip:"Repère comment le texte compare deux années : c'est souvent là que se cache l'information principale."},
+{ rub:"Politik", dat:"16. April 2026", src:"bpb – Deine tägliche Dosis Politik", lv:["B1"], axe:"Citoyenneté et mondes virtuels",
+  title:"Wehrdienst",
+  url:"https://www.bpb.de/kurz-knapp/taegliche-dosis-politik/577201/wehrdienst/",
+  kurz:"Seit dem 1. Januar 2026 gilt in Deutschland ein neues Wehrdienstgesetz. Alle 18-jährigen Männer müssen einen Fragebogen ausfüllen, für Frauen ist er freiwillig. Männer ab dem Jahrgang 2008 müssen außerdem zur Musterung. Laut einer Umfrage ist die Mehrheit für die Wehrpflicht – aber nur 23 % würden selbst dienen.",
+  kw:[["der Wehrdienst","le service militaire"],["die Wehrpflicht","le service militaire obligatoire"],["die Musterung","l'examen d'aptitude militaire"],["der Fragebogen","le questionnaire"],["freiwillig","volontaire"],["der Jahrgang","la classe d'âge"],["dienen","servir"]],
+  qs:[["Wer muss den Fragebogen ausfüllen?","alle 18-jährigen Männer (für Frauen freiwillig)"],["Wer muss zur Musterung?","Männer ab dem Jahrgang 2008"],["Was zeigt die Umfrage?","Die Mehrheit ist für die Wehrpflicht, aber nur 23 % würden selbst dienen."]],
+  tip:"Un débat proche de celui sur le service national en France : compare les deux pays."},
+{ rub:"Kultur", dat:"22. November 2025", src:"ZDFheute", lv:["A2","B1"], axe:"Territoire et mémoire",
+  title:"So verändern sich Deutschlands Weihnachtsmärkte",
+  url:"https://www.zdfheute.de/panorama/weihnachtsmarkt-sicherheitskonzepte-100.html",
+  kurz:"Weihnachtsmärkte gibt es heute in fast jeder Stadt. Der Schaustellerbund zählt etwa 3.250 größere Märkte mit rund 170 Millionen Besuchern. Die Tradition ist alt: Der Münchner Markt wird schon 1310 erwähnt. Heute sind die Märkte länger geöffnet und besser geschützt, aber die Kosten steigen.",
+  kw:[["der Weihnachtsmarkt","le marché de Noël"],["der Schausteller","le forain"],["der Besucher","le visiteur"],["erwähnen","mentionner"],["die Sicherheit","la sécurité"],["die Kosten","les coûts"],["absagen","annuler"]],
+  qs:[["Wie viele größere Weihnachtsmärkte gibt es ungefähr?","etwa 3.250 (mit rund 170 Millionen Besuchern)"],["Wie alt ist die Tradition in München?","Der Markt wird schon 1310 erwähnt."],["Werden viele Märkte wegen der Kosten abgesagt?","Nein, nur vereinzelt (laut Schaustellerbund und ZDF-Faktencheck)."]],
+  tip:"Article de l'an dernier, mais toujours d'actualité en décembre."}
+];
+const QUELLEN = [
+ ["nachrichtenleicht.de","https://www.nachrichtenleicht.de","Deutschlandfunk – Nachrichten in einfacher Sprache · A2"],
+ ["logo! (ZDF)","https://www.zdf.de/kinder/logo","Nachrichten für Kinder und Jugendliche · A2"],
+ ["DW – Deutsch lernen","https://learngerman.dw.com","Deutsche Welle, Texte und Nachrichten für Lernende · A2–B2"],
+ ["bpb – Deine tägliche Dosis Politik","https://www.bpb.de/kurz-knapp/taegliche-dosis-politik/","kurze politische Themen · B1"],
+ ["tagesschau.de","https://www.tagesschau.de","ARD – Nachrichten · B1–B2"],
+ ["ZDFheute","https://www.zdfheute.de","ZDF – Nachrichten · B1–B2"]
+];
+const aState = {lv:"Alle", rub:"Alle"};
+function renderAktuell(v){
+  const rubs=["Alle",...new Set(NEWS.map(n=>n.rub))];
+  const list=NEWS.filter(n=>(aState.lv==="Alle"||n.lv.includes(aState.lv))&&(aState.rub==="Alle"||n.rub===aState.rub));
+  v.innerHTML=`<div class="ahead"><h2>Presseschau</h2><span class="stand">Stand: ${STAND}</span></div>
+  <p class="consigne fr" style="margin:0">Une sélection d'articles récents de la presse allemande. Lis le résumé, repère les mots-clés, ouvre l'article et réponds aux questions. <button class="trbtn">FR</button></p>
+  <div class="filters">${["Alle","A2","B1","B2"].map(l=>`<button class="fchip${aState.lv===l?" on":""}" data-f="lv" data-v="${l}">${l==="Alle"?"Alle Niveaus":l}</button>`).join("")}</div>
+  <div class="filters" style="margin-top:-6px">${rubs.map(r=>`<button class="fchip${aState.rub===r?" on":""}" data-f="rub" data-v="${r}">${r==="Alle"?"Alle Themen":r}</button>`).join("")}</div>
+  <div class="agrid">${list.length?list.map(n=>`
+   <article class="acard">
+    <div class="meta"><span class="rub">${esc(n.rub)} · ${n.lv.join("–")}</span><span class="dat">${esc(n.dat)}</span></div>
+    <div class="at">${esc(n.title)}</div>
+    <div class="asrc">${esc(n.src)} · <span class="fr">${esc(n.axe)}</span></div>
+    <div class="lbl">Kurz gefasst</div>
+    <p class="kurz">${esc(n.kurz)}</p>
+    <div class="lbl">Schlüsselwörter</div>
+    <div class="kw">${n.kw.map(([w,fr])=>`<span class="k">${esc(w)}${trs(fr)}</span>`).join("")}</div>
+    <div class="lbl">Fragen zum Artikel</div>
+    <ol class="aq">${n.qs.map(([q,a])=>`<li>${esc(q)} <button>Antwort</button> <span class="ans">${esc(a)}</span></li>`).join("")}</ol>
+    ${n.tip?`<p class="tip fr">${esc(n.tip)}</p>`:""}
+    <a class="btn" href="${n.url}" target="_blank" rel="noopener">Artikel lesen ↗</a>
+   </article>`).join(""):`<p class="fr" style="color:var(--muted)">Aucun article pour ce filtre.</p>`}</div>
+  <div class="srcs"><h3>Selbst weiterlesen</h3><p class="fr" style="color:var(--muted);margin:0 0 10px">Des sites d'information fiables pour lire l'actualité allemande à ton niveau.</p>
+   <ul>${QUELLEN.map(([n,u,d])=>`<li><a href="${u}" target="_blank" rel="noopener">${esc(n)} ↗</a><span>${esc(d)}</span></li>`).join("")}</ul></div>`;
+  v.querySelectorAll(".fchip").forEach(b=>b.onclick=()=>{aState[b.dataset.f]=b.dataset.v;render()});
+  v.querySelectorAll(".aq button").forEach(b=>b.onclick=()=>{const a=b.nextElementSibling;a.classList.toggle("show");b.textContent=a.classList.contains("show")?"verbergen":"Antwort"});
+}
+document.addEventListener("toggle",e=>{if(e.target.matches&&e.target.matches("details.help"))store.set("helpOpen",e.target.open)},true);
+
+/* ======================= MOTEUR D'EXERCICES ======================= */
+function helpHTML(d){
+  return d.help?`<details class="help"${store.get("helpOpen",false)?" open":""}><summary>Hilfe · Wörter <button class="trbtn" title="Traductions">FR</button></summary><dl>${d.help.map(([w,x,fr])=>`<dt>${esc(w)}</dt><dd>${esc(x)}${trs(fr)}</dd>`).join("")}</dl></details>`:"";
+}
+function readerHTML(d,hl){
+  if(d.kind==="link"){
+    return `<div class="rtools"><span class="rlabel">Dokument</span></div>
+    <div class="linkcard"><span class="src">${esc(d.src)}</span><span class="lt">${esc(d.title)}</span><span class="who" style="color:var(--muted)">${esc(d.who)}</span>
+    <p class="ctx">${esc(d.ctx)}</p>
+    <a class="btn" href="${d.url}" target="_blank" rel="noopener">Artikel öffnen ↗</a>
+    <p class="fr" style="color:var(--muted);margin:0">Ouvre l'article dans un nouvel onglet, lis-le, puis reviens répondre ici.</p></div>${helpHTML(d)}`;
+  }
+  let n=0;
+  const body=d.paras.map(p=>`${p.h?`<div class="ptitle">${esc(p.h)}</div>`:""}<p class="para">${p.s.map(s=>{
+    let h=esc(s);
+    if(hl){const e=esc(hl);h=h.split(e).join(`<mark>${e}</mark>`)}
+    return `<span class="sent" data-i="${n++}">${h}</span>`}).join(d.poem?"":" ")}</p>`).join("");
+  const help=helpHTML(d);
+  return `<div class="rtools"><span class="rlabel">${esc(d.title)}</span><button class="mini" id="bigBtn">${state.run.big?"Text kleiner":"Text größer"}</button></div>
+  <p class="ctx">${esc(d.ctx)}</p><div class="${d.poem?"poem":""}">${body}</div>
+  <p style="color:var(--muted);font-size:.85rem;margin:6px 0 0">${esc(d.who)}</p>${help}`;
+}
+const CONS = {
+  qcm:"Choisis la bonne réponse.",
+  rf:"Vrai ou faux ? Choisis, puis justifie.",
+  cr:"Rédige en français, puis compare avec la proposition."
+};
+function renderRun(v){
+  const r=state.run;
+  if(r.i>=r.items.length){renderResult(v);return}
+  const {d,q}=r.items[r.i];
+  const head = r.mode==="ueben"
+    ? `<div class="bar"><button class="menubtn" id="quit">Beenden</button><span class="axe fr" style="color:var(--blue)">${esc(d.axe)}</span></div><div class="dochead"><span class="phase">${esc(d.typ)}</span><div class="t">${esc(d.title)}</div><div class="who">${esc(d.who)}</div></div>`
+    : `<div class="bar"><button class="menubtn" id="quit">Beenden</button><h2>Training ${r.lvl}</h2></div>`;
+  const total=r.items.length;
+  v.innerHTML=`${head}<div class="work"><div class="reader${r.big?" big":""}" id="reader">${readerHTML(d,q.hl)}</div><div class="qpane" id="qpane"></div></div>`;
+  $("#quit").onclick=()=>{state.run=null;render()};
+  const bb=$("#bigBtn"); if(bb) bb.onclick=()=>{r.big=!r.big;$("#reader").classList.toggle("big",r.big);bb.textContent=r.big?"Text kleiner":"Text größer"};
+
+  const qp=$("#qpane");
+  const pick = q.t==="rf" && d.kind==="text" && q.s;
+  let html=`<div class="qtop"><span class="phase">${esc(q.p)}</span><span class="count">${r.i+1}/${total}</span></div>
+  <div class="progress"><i style="width:${(r.i)/total*100}%"></i></div>
+  <p class="consigne fr">${CONS[q.t]}${q.t==="rf"&&pick?" Touche ensuite la phrase du texte qui le prouve.":""}${q.t==="rf"&&!pick?" Retrouve le passage dans l'article.":""}${q.hl?" Le mot est surligné dans le texte.":""}</p>
+  <p class="prompt">${esc(q.q)}</p>`;
+  if(q.t==="qcm"){
+    const order=shuffle(q.o.map((o,k)=>k));
+    html+=`<div class="opts-list">${order.map(k=>`<button class="opt" data-k="${k}">${esc(q.o[k])}</button>`).join("")}</div>`;
+  } else if(q.t==="rf"){
+    html+=`<div class="rf"><button class="opt" data-k="1">Richtig</button><button class="opt" data-k="0">Falsch</button></div>`;
+    if(pick) html+=`<p class="pickhint fr" id="hint">Touche dans le texte la phrase qui justifie ta réponse.</p>`;
+  } else {
+    html+=`<textarea id="cr" placeholder="Écris ton compte rendu ici…"></textarea>`;
+  }
+  html+=`<div class="spacer"></div><div class="feedback" id="fb"></div><div class="actions"><button class="btn" id="go" ${q.t==="cr"?"":"disabled"}>${q.t==="cr"?"Vergleichen":"Prüfen"}</button></div>`;
+  qp.innerHTML=html;
+
+  const sel={o:null,s:null}; let done=false;
+  const go=$("#go");
+  const ready=()=>{ if(q.t==="qcm") go.disabled=sel.o===null; else if(q.t==="rf") go.disabled = sel.o===null || (pick && sel.s===null); };
+  qp.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    if(done) return;
+    sel.o=+b.dataset.k;
+    qp.querySelectorAll(".opt").forEach(x=>x.classList.toggle("chosen",x===b));
+    ready();
+  });
+  const rd=$("#reader");
+  if(pick){
+    rd.classList.add("picking");
+    rd.querySelectorAll(".sent").forEach(s=>s.onclick=()=>{
+      if(done) return;
+      sel.s=+s.dataset.i;
+      rd.querySelectorAll(".sent").forEach(x=>x.classList.toggle("chosen",x===s));
+      const h=$("#hint"); if(h) h.innerHTML=`Phrase choisie : <b>${esc(allSents(d)[sel.s].slice(0,70))}${allSents(d)[sel.s].length>70?"…":""}</b>`;
+      ready();
+    });
+  }
+  if(q.hl){const m=rd.querySelector("mark"); if(m) setTimeout(()=>{rd.scrollTop=Math.max(0,m.offsetTop-rd.offsetTop-60)},50)}
+
+  go.onclick=()=>{
+    if(done){r.i++;render();return}
+    done=true;
+    const fb=$("#fb");
+    if(q.t==="qcm"){
+      const ok=sel.o===q.a;
+      qp.querySelectorAll(".opt").forEach(b=>{const k=+b.dataset.k;if(k===q.a)b.classList.add("good");else if(k===sel.o)b.classList.add("wrong")});
+      if(ok) r.score++;
+      fb.className="feedback show "+(ok?"ok":"ko");
+      fb.innerHTML=`<div class="head">${ok?"Richtig!":"Leider falsch."}</div>${esc(q.fb||"")}`;
+    } else if(q.t==="rf"){
+      const okRF=(sel.o===1)===q.a;
+      qp.querySelectorAll(".opt").forEach(b=>{const k=+b.dataset.k;if((k===1)===q.a)b.classList.add("good");else if(k===sel.o)b.classList.add("wrong")});
+      let okS=true, extra="";
+      if(pick){
+        const target=sentIndex(d,q.s);
+        okS = sel.s===target;
+        rd.classList.remove("picking");
+        rd.querySelectorAll(".sent").forEach(x=>x.classList.remove("chosen"));
+        const tEl=rd.querySelector(`.sent[data-i="${target}"]`);
+        if(tEl){tEl.classList.add("good");rd.scrollTop=Math.max(0,tEl.offsetTop-rd.offsetTop-60)}
+        if(!okS){const w=rd.querySelector(`.sent[data-i="${sel.s}"]`); if(w) w.classList.add("wrong")}
+        extra=`<div>Textstelle: ${okS?"✓ gut gefunden":"✗ die richtige Stelle ist grün markiert"}</div>`;
+      } else if(q.j){
+        extra=`<div class="model"><b>Begründung:</b> ${esc(q.j)}</div>`;
+      }
+      const ok=okRF&&okS;
+      if(ok) r.score++;
+      fb.className="feedback show "+(ok?"ok":"ko");
+      fb.innerHTML=`<div class="head">Die Aussage ist ${q.a?"richtig":"falsch"} – ${okRF?"gut erkannt!":"deine Antwort stimmt nicht."}</div>${extra}<div style="margin-top:4px">${esc(q.fb||"")}</div>`;
+    } else {
+      const ta=$("#cr"); ta.readOnly=true;
+      fb.className="feedback show info";
+      fb.innerHTML=`<div class="head">Vorschlag</div><div class="fr">${esc(q.model)}</div>
+      <div class="model checks"><b>Checkliste</b><span class="fr" style="color:var(--muted)"> — coche ce que tu as fait :</span>${q.pts.map(p=>`<label><input type="checkbox"><span class="fr">${esc(p)}</span></label>`).join("")}</div>`;
+    }
+    go.textContent="Weiter";
+  };
+}
+function renderResult(v){
+  const r=state.run;
+  const pct=r.max?Math.round(r.score/r.max*100):0;
+  let display;
+  if(r.mode==="training"){display=`${r.score}/10`; if(r.max!==10) display=`${Math.round(r.score/r.max*10)}/10`}
+  else {
+    display=`${r.score}/${r.max}`;
+    const prev=store.get("best."+r.doc.id,0); if(pct>prev) store.set("best."+r.doc.id,pct);
+  }
+  const msg=pct>=90?"Ausgezeichnet!":pct>=70?"Sehr gut!":pct>=50?"Gut – weiter so!":"Lies den Text noch einmal und versuch es nochmal.";
+  v.innerHTML=`<div class="result"><div class="phase">Ergebnis</div><div class="score">${display}</div><h2 style="margin:10px 0 4px">${msg}</h2>
+  ${r.mode==="ueben"?`<p>${esc(r.doc.title)}</p>`:`<p>Training ${r.lvl}</p>`}
+  <div class="row"><button class="btn" id="again">Nochmal</button><button class="btn sec" id="end">Beenden</button></div></div>`;
+  $("#again").onclick=()=>{ if(r.mode==="ueben") startUeben(r.doc); else startTraining(r.lvl); };
+  $("#end").onclick=()=>{state.run=null;render()};
+}
+
+const fab=document.createElement("button");fab.id="fab";fab.hidden=true;fab.translate=false;fab.textContent="↑ Nach oben";document.body.append(fab);
+function fabState(){fab.hidden=scrollY<=300}
+fab.onclick=()=>scrollTo({top:0,behavior:"smooth"});
+addEventListener("scroll",fabState,{passive:true});
+render();
+</script>
+</body>
+</html>
