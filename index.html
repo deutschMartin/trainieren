@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f3efe7">
+<title>Deutsch mit Herrn Martin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3efe7;
+  --white:#ffffff;
+  --navy:#1c2433;
+  --muted:#626b7a;
+  --line:#e2dccf;
+  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --sans:"Nunito","Segoe UI",Arial,sans-serif;
+  /* couleurs des ateliers */
+  --lesen:#1f7a74;   --lesen-bg:#e3f3f1;
+  --schreib:#c8641e; --schreib-bg:#fcede2;
+  --sprache:#6a46b8; --sprache-bg:#efe9fb;
+  --quest:#2f6b3a;   --quest-bg:#e5f1e6;
+  --verben:#b3263a;  --verben-bg:#fbe6e9;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  min-height:100vh;
+  background:var(--bg);
+  color:var(--navy);
+  font-family:var(--sans);
+}
+.shell{
+  width:min(1120px,calc(100% - 48px));
+  margin:0 auto;
+  padding:52px 0 28px;
+}
+
+/* ---------- En-tête ---------- */
+header{text-align:center;margin-bottom:28px}
+h1{
+  margin:0;
+  font-family:var(--serif);
+  font-size:clamp(2.2rem,6vw,4.2rem);
+  line-height:1.05;
+  letter-spacing:-.02em;
+  font-weight:800;
+}
+.flag{
+  display:flex;
+  width:110px;height:6px;
+  margin:16px auto 0;
+  border-radius:3px;
+  overflow:hidden;
+}
+.flag span{flex:1}
+.flag span:nth-child(1){background:#1a1a1a}
+.flag span:nth-child(2){background:#d0202e}
+.flag span:nth-child(3){background:#f2c230}
+.subtitle{
+  margin:16px 0 0;
+  font-family:var(--serif);
+  font-size:clamp(1.2rem,3.2vw,2rem);
+  font-style:italic;
+  font-weight:600;
+}
+.intro{
+  max-width:720px;
+  margin:10px auto 0;
+  color:var(--muted);
+  font-size:clamp(.95rem,1.8vw,1.1rem);
+  line-height:1.55;
+}
+
+/* ---------- Mot du jour (bandeau compact) ---------- */
+.wotd{
+  max-width:980px;
+  margin:0 auto 28px;
+  padding:12px 22px;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  justify-content:center;
+  column-gap:16px;
+  row-gap:4px;
+  background:var(--white);
+  border:2px dashed #d7cdb8;
+  border-radius:18px;
+  text-align:center;
+}
+.wotd p{margin:0}
+.wotd-label{
+  color:var(--muted);
+  font-size:.72rem;
+  font-weight:800;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+.wotd-word{
+  font-family:var(--serif);
+  font-size:1.45rem;
+  font-weight:800;
+}
+.wotd-word .art{color:var(--muted);font-weight:600;font-size:.72em}
+.wotd-fr{color:var(--muted);font-style:italic}
+.wotd-ex{font-size:.98rem}
+.wotd-label{flex-basis:100%}
+.wotd-more{flex-basis:100%;color:var(--muted);font-size:.78rem}
+
+/* ---------- Grilles ---------- */
+.section-label{
+  margin:0 0 14px;
+  text-align:center;
+  color:var(--muted);
+  font-size:.8rem;
+  font-weight:800;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+.section-label-2{margin-top:26px}
+.divider{
+  width:min(900px,100%);
+  height:0;
+  margin:26px auto;
+  border:0;
+  border-top:1px solid #d9d1c1;
+}
+.grid{display:grid;gap:20px}
+.grid-main{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid-extra{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  max-width:900px;
+  margin:0 auto;
+  gap:18px;
+}
+
+/* ---------- Cartes ---------- */
+.card{
+  --c:var(--navy);--cbg:#eee;
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  padding:26px 22px;
+  text-align:center;
+  color:var(--navy);
+  background:var(--white);
+  border:2px solid var(--line);
+  border-top:6px solid var(--c);
+  border-radius:22px;
+  text-decoration:none;
+  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+.card:hover{
+  transform:translateY(-4px);
+  border-color:var(--c);
+  box-shadow:0 14px 28px rgba(28,36,51,.10);
+}
+.card{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none}
+.card:focus{outline:none}
+.card:focus-visible{outline:3px solid var(--c);outline-offset:4px}
+
+/* animation au clic : la carte grossit légèrement, la flèche avance */
+.go{display:inline-block;transition:transform .2s ease}
+.card:hover .go{transform:translateX(3px)}
+.card.pressed{animation:press .32s cubic-bezier(.3,1.4,.5,1) forwards}
+.card.pressed .go{transform:translateX(9px)}
+.card.pressed .icon{animation:pop .32s cubic-bezier(.3,1.4,.5,1) forwards}
+@keyframes press{
+  0%{transform:scale(1)}
+  40%{transform:scale(.985)}
+  100%{transform:scale(1.03);box-shadow:0 16px 32px rgba(28,36,51,.14);border-color:var(--c)}
+}
+@keyframes pop{
+  0%{transform:scale(1)}
+  100%{transform:scale(1.1)}
+}
+.icon{
+  width:56px;height:56px;
+  flex:none;
+  display:grid;place-items:center;
+  color:var(--c);
+  background:var(--cbg);
+  border-radius:16px;
+}
+.icon svg{width:30px;height:30px}
+.icon-text{font-size:15px;font-weight:800;letter-spacing:-.04em}
+.card h2{
+  margin:0;
+  font-family:var(--serif);
+  font-size:clamp(1.25rem,2.2vw,1.65rem);
+  line-height:1.2;
+  font-weight:800;
+}
+.card p{
+  max-width:360px;
+  margin:0;
+  color:var(--muted);
+  font-size:.98rem;
+  line-height:1.45;
+}
+.go{
+  color:var(--c);
+  font-size:.8rem;
+  font-weight:800;
+  letter-spacing:.08em;
+  white-space:nowrap;
+}
+.badge{
+  position:absolute;
+  top:14px;right:14px;
+  padding:3px 10px;
+  color:var(--white);
+  background:var(--c);
+  border-radius:999px;
+  font-size:.7rem;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.lesen{--c:var(--lesen);--cbg:var(--lesen-bg)}
+.schreib{--c:var(--schreib);--cbg:var(--schreib-bg)}
+.sprache{--c:var(--sprache);--cbg:var(--sprache-bg)}
+.quest{--c:var(--quest);--cbg:var(--quest-bg)}
+.verben{--c:var(--verben);--cbg:var(--verben-bg)}
+
+/* Carte « en ligne » : icône à gauche, texte à droite, flèche au bout */
+.card.small{
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  grid-template-areas:"icon title go" "icon text go";
+  align-items:center;
+  column-gap:16px;
+  row-gap:2px;
+  padding:16px 20px;
+  text-align:left;
+  border-top:2px solid var(--line);
+  border-left:6px solid var(--c);
+  border-radius:18px;
+}
+.card.small .icon{grid-area:icon;width:46px;height:46px;border-radius:14px}
+.card.small .icon svg{width:24px;height:24px}
+.card.small .icon-text{font-size:13px}
+.card.small h2{grid-area:title;font-size:1.25rem;align-self:end}
+.card.small p{grid-area:text;font-size:.88rem;max-width:none;align-self:start}
+.card.small .go{grid-area:go;font-size:1.3rem}
+.card.small .go-txt{display:none}
+
+/* silhouette de forêt sur la quête */
+.forest{
+  position:absolute;
+  left:0;right:0;bottom:0;
+  width:100%;height:34px;
+  color:var(--quest);
+  opacity:.12;
+  pointer-events:none;
+}
+
+footer{
+  margin-top:26px;
+  text-align:center;
+  color:var(--muted);
+  font-size:.9rem;
+}
+
+/* ---------- Grand écran : tout tient dans la hauteur de la fenêtre ---------- */
+@media(min-width:861px){
+  .shell{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding:clamp(14px,3vh,40px) 0 clamp(10px,2vh,24px);
+  }
+  header{margin-bottom:clamp(12px,2.6vh,30px)}
+  h1{font-size:clamp(2.2rem,6.5vh,4.2rem)}
+  .flag{margin-top:clamp(8px,1.6vh,16px)}
+  .subtitle{margin-top:clamp(6px,1.6vh,16px);font-size:clamp(1.15rem,3.4vh,2rem)}
+  .intro{margin-top:clamp(4px,1vh,10px)}
+  .wotd{margin-bottom:clamp(12px,2.6vh,28px);padding:clamp(8px,1.4vh,14px) 22px}
+  .section-label{margin-bottom:clamp(8px,1.4vh,14px)}
+  .section-label-2{margin-top:clamp(12px,2.6vh,26px)}
+  .divider{margin:clamp(14px,3vh,30px) auto}
+  .card{padding:clamp(14px,2.6vh,28px) 22px;gap:clamp(6px,1.2vh,12px)}
+  .grid-main .icon{width:clamp(42px,6vh,56px);height:clamp(42px,6vh,56px)}
+  .card.small{padding:clamp(10px,1.6vh,16px) 20px}
+  footer{margin-top:clamp(10px,2.4vh,26px)}
+}
+/* écrans peu hauts (ordinateurs portables) : on retire le superflu */
+@media(min-width:861px) and (max-height:760px){
+  .intro{display:none}
+  .grid-main p{font-size:.92rem}
+  h1{font-size:clamp(2rem,6vh,4rem)}
+  .wotd{row-gap:0;padding-top:6px;padding-bottom:6px}
+  .card{gap:6px}
+  .section-label-2{margin-top:12px}
+  .divider{margin:14px auto}
+}
+
+/* ---------- Tablette ---------- */
+@media(max-width:860px){
+  .grid-main{grid-template-columns:1fr}
+  .grid-main,.grid-extra{max-width:560px;margin:0 auto}
+  .grid-extra{grid-template-columns:1fr}
+  /* toutes les cartes en ligne, plus compactes */
+  .card,.card.small{
+    display:grid;
+    grid-template-columns:auto 1fr auto;
+    grid-template-areas:"icon title go" "icon text go";
+    align-items:center;
+    column-gap:14px;
+    row-gap:2px;
+    padding:14px 16px;
+    text-align:left;
+    border-top:2px solid var(--line);
+    border-left:6px solid var(--c);
+    border-radius:18px;
+  }
+  .card .icon,.card.small .icon{grid-area:icon;width:44px;height:44px;border-radius:13px}
+  .card .icon svg,.card.small .icon svg{width:23px;height:23px}
+  .card .icon-text,.card.small .icon-text{font-size:13px}
+  .card h2,.card.small h2{grid-area:title;font-size:1.2rem;align-self:end}
+  .card p,.card.small p{grid-area:text;font-size:.86rem;line-height:1.4;max-width:none;align-self:start}
+  .card .go,.card.small .go{grid-area:go;font-size:1.25rem}
+  .card .go-txt{display:none}
+  .card:hover{transform:none}
+  .badge{top:8px;right:10px;padding:2px 8px;font-size:.62rem}
+}
+
+/* ---------- Smartphone ---------- */
+@media(max-width:680px){
+  .shell{width:calc(100% - 24px);padding:22px 0 18px}
+  header{margin-bottom:16px}
+  h1{font-size:2.1rem}
+  .flag{width:90px;height:5px;margin-top:10px}
+  .subtitle{margin-top:10px;font-size:1.15rem}
+  .intro{display:none}
+  .wotd{margin-bottom:18px;padding:10px 14px;column-gap:10px;border-radius:14px}
+  .wotd-word{font-size:1.25rem}
+  .wotd-ex{flex-basis:100%;font-size:.9rem}
+  .wotd-more{font-size:.74rem}
+  .section-label{margin-bottom:10px;font-size:.72rem}
+  .section-label-2{margin-top:18px}
+  .divider{margin:16px auto}
+  .grid-main,.grid-extra{gap:10px}
+  .card,.card.small{padding:11px 14px;column-gap:12px;border-radius:16px}
+  .card .icon,.card.small .icon{width:40px;height:40px;border-radius:12px}
+  .card .icon svg,.card.small .icon svg{width:21px;height:21px}
+  .card h2,.card.small h2{font-size:1.1rem}
+  .card p,.card.small p{font-size:.82rem;line-height:1.35}
+  .forest{height:24px}
+  footer{margin-top:20px;font-size:.82rem}
+}
+/* contour complet de la couleur de l'atelier au survol / au toucher, pour toutes les cartes */
+.grid .card:hover,.grid .card:active,.grid .card.pressed{border-color:var(--c)}
+
+@media(prefers-reduced-motion:reduce){
+  *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <h1>Deutsch mit Herrn Martin</h1>
+    <div class="flag" aria-hidden="true"><span></span><span></span><span></span></div>
+    <p class="subtitle">Ton espace d’apprentissage de l’allemand</p>
+    <p class="intro">Choisis un atelier pour réviser la grammaire, progresser à l’oral et développer ton expression écrite en allemand.</p>
+  </header>
+
+  <section class="wotd" aria-labelledby="wotd-label">
+    <p class="wotd-label" id="wotd-label">Das Wort des Tages</p>
+    <p class="wotd-word" id="wotd-word"></p>
+    <p class="wotd-fr" id="wotd-fr"></p>
+    <p class="wotd-ex" id="wotd-ex"></p>
+    <a class="wotd-more" href="https://www.duden.de/wort-des-tages" target="_blank" rel="noopener">Pour les curieux : le mot du jour du Duden →</a>
+  </section>
+
+  <main>
+    <p class="section-label">Choisis ton atelier</p>
+    <nav class="grid grid-main" aria-label="Ateliers principaux">
+      <a class="card lesen" href="lesen">
+        <span class="badge">Neu</span>
+        <span class="icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5Z"/><path d="M12 6v13.5"/></svg>
+        </span>
+        <h2>Lesen und Verstehen</h2>
+        <p>Entraîne-toi à comprendre des documents authentiques en allemand, du niveau A2 au B2.</p>
+        <span class="go"><span class="go-txt">LIRE ET COMPRENDRE</span>&nbsp;→</span>
+      </a>
+
+      <a class="card schreib" href="schreiben">
+        <span class="icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/><path d="M14.5 5.5l3 3"/><path d="M13 21h8"/></svg>
+        </span>
+        <h2>Schreibwerkstatt</h2>
+        <p>Améliore tes textes, enrichis ton vocabulaire et structure tes idées en allemand.</p>
+        <span class="go"><span class="go-txt">OUVRIR L’ATELIER</span>&nbsp;→</span>
+      </a>
+
+      <a class="card sprache" href="aussprache">
+        <span class="icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3l4.5-4v13L7 14.5H4Z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+        </span>
+        <h2>Aussprache</h2>
+        <p>Travaille les sons, l'accentuation et le rythme pour gagner en aisance à l'oral.</p>
+        <span class="go"><span class="go-txt">S’ENTRAÎNER</span>&nbsp;→</span>
+      </a>
+    </nav>
+
+    <hr class="divider">
+    <nav class="grid grid-extra" aria-label="Révisions et jeux">
+      <a class="card small quest" href="quest">
+        <svg class="forest" viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true" fill="currentColor"><path d="M0 46V34l10-16 10 16 8-22 10 22 9-14 9 14 10-26 10 26 8-12 8 12 10-20 10 20 9-16 9 16 10-24 10 24 8-14 8 14 10-18 10 18 9-22 9 22 10-12 10 12 8-20 8 20 10-26 10 26 9-14 9 14 10-18 10 18 8-22 8 22 10-12 10 12 9-20 9 20 10-16 10 16 8-24 8 24 10-14 10 14V46Z"/></svg>
+        <span class="icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V8h3V5h2v3h4V5h2v3h3v13Z"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/><path d="M3 21h18"/></svg>
+        </span>
+        <h2>Schwarzwald Quest</h2>
+        <p>Pars à l’aventure en quête des 4 cas et des contes et légendes allemands !</p>
+        <span class="go"><span class="go-txt">PARTIR À L’AVENTURE</span>&nbsp;→</span>
+      </a>
+
+      <a class="card small verben" href="starkeverben">
+        <span class="icon icon-text" aria-hidden="true">i·a·u</span>
+        <h2>Starke Verben</h2>
+        <p>Les verbes forts allemands : mémorise leurs formes et entraîne-toi à les conjuguer.</p>
+        <span class="go"><span class="go-txt">COMMENCER</span>&nbsp;→</span>
+      </a>
+    </nav>
+  </main>
+
+  <footer>Herr Martin · Mit Hilfe seines Freundes Claudius</footer>
+</div>
+
+<script>
+// Mot du jour : un mot différent chaque jour, choisi dans cette liste (à compléter librement)
+const WORDS = [
+  ["die","Gemütlichkeit","le confort chaleureux, la convivialité","Im Winter mag ich die Gemütlichkeit zu Hause."],
+  ["das","Fernweh","l'envie de voyager loin","Im Herbst habe ich immer Fernweh."],
+  ["die","Vorfreude","la joie d'attendre quelque chose","Die Vorfreude auf die Ferien ist groß."],
+  ["der","Feierabend","la fin de la journée de travail","Nach dem Feierabend gehe ich joggen."],
+  ["das","Brötchen","le petit pain","Zum Frühstück esse ich ein Brötchen mit Marmelade."],
+  ["der","Ohrwurm","la chanson qu'on a dans la tête","Dieses Lied ist ein echter Ohrwurm!"],
+  ["die","Heimat","le pays natal, le chez-soi","Meine Heimat ist ein kleines Dorf in den Bergen."],
+  ["der","Schneemann","le bonhomme de neige","Die Kinder bauen einen Schneemann im Garten."],
+  ["die","Ausrede","l'excuse, le prétexte","Das ist doch nur eine Ausrede!"],
+  ["der","Zufall","le hasard","Was für ein Zufall, dich hier zu treffen!"],
+  ["die","Erfahrung","l'expérience","Das Praktikum war eine tolle Erfahrung."],
+  ["der","Treffpunkt","le point de rendez-vous","Unser Treffpunkt ist vor dem Bahnhof."],
+  ["die","Umwelt","l'environnement","Wir müssen die Umwelt schützen."],
+  ["das","Lieblingsessen","le plat préféré","Mein Lieblingsessen ist Pizza."],
+  ["die","Neugier","la curiosité","Aus Neugier habe ich das Buch gelesen."],
+  ["der","Weihnachtsmarkt","le marché de Noël","Auf dem Weihnachtsmarkt trinken wir Kinderpunsch."],
+  ["die","Mannschaft","l'équipe","Unsere Mannschaft hat das Spiel gewonnen."],
+  ["der","Kühlschrank","le réfrigérateur","Die Milch steht im Kühlschrank."],
+  ["die","Geduld","la patience","Beim Lernen braucht man Geduld."],
+  ["das","Abenteuer","l'aventure","Die Reise war ein großes Abenteuer."],
+  ["der","Wortschatz","le vocabulaire","Durch Lesen wird dein Wortschatz größer."],
+  ["die","Zukunft","l'avenir","In Zukunft möchte ich in Berlin studieren."],
+  ["der","Schmetterling","le papillon","Im Garten fliegt ein bunter Schmetterling."],
+  ["die","Freundschaft","l'amitié","Unsere Freundschaft ist mir sehr wichtig."],
+  ["das","Taschengeld","l'argent de poche","Von meinem Taschengeld kaufe ich Bücher."],
+  ["der","Stau","l'embouteillage","Wir standen eine Stunde im Stau."],
+  ["die","Sehenswürdigkeit","le monument, la curiosité touristique","Das Brandenburger Tor ist eine berühmte Sehenswürdigkeit."],
+  ["der","Regenschirm","le parapluie","Vergiss deinen Regenschirm nicht!"],
+  ["die","Mehrsprachigkeit","le plurilinguisme","Mehrsprachigkeit ist ein großer Vorteil."],
+  ["das","Gleichgewicht","l'équilibre","Man braucht ein gutes Gleichgewicht zwischen Arbeit und Freizeit."],
+  ["der","Ausflug","l'excursion, la sortie","Morgen machen wir einen Ausflug in den Schwarzwald."],
+  ["die","Stimmung","l'ambiance, l'humeur","Auf der Party war die Stimmung super."],
+  ["der","Handschuh","le gant","Im Winter trage ich Handschuhe."],
+  ["die","Pünktlichkeit","la ponctualité","In Deutschland ist Pünktlichkeit wichtig."],
+  ["das","Lächeln","le sourire","Ein Lächeln kostet nichts."],
+  ["der","Traum","le rêve","Mein Traum ist eine Reise nach Wien."],
+  ["die","Hausaufgabe","le devoir à la maison","Hast du deine Hausaufgaben schon gemacht?"],
+  ["der","Wald","la forêt","Am Wochenende gehen wir im Wald spazieren."],
+  ["die","Ruhe","le calme","In der Bibliothek braucht man Ruhe."],
+  ["das","Glück","la chance, le bonheur","Viel Glück bei der Prüfung!"]
+];
+(function(){
+  const d = new Date();
+  const day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+  const [art, word, fr, ex] = WORDS[day % WORDS.length];
+  document.getElementById("wotd-word").innerHTML = '<span class="art">' + art + '</span> ' + word;
+  document.getElementById("wotd-fr").textContent = fr;
+  document.getElementById("wotd-ex").textContent = "« " + ex + " »";
+})();
+
+// Animation au clic avant d'ouvrir l'atelier
+(function(){
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll(".card").forEach(function(card){
+    card.addEventListener("click", function(e){
+      if (calm || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      card.classList.add("pressed");
+      setTimeout(function(){ window.location.href = card.href; }, 300);
+    });
+  });
+  // si l'élève revient en arrière, la carte retrouve sa taille normale
+  window.addEventListener("pageshow", function(){
+    document.querySelectorAll(".card.pressed").forEach(function(c){ c.classList.remove("pressed"); });
+  });
+})();
+</script>
+</body>
+</html>
