@@ -1,0 +1,2673 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<script>
+/* Animationen : activées par défaut ; « non » seulement si l'élève l'a choisi. Posé avant les autres scripts. */
+(function(){
+ var K="hm-animationen",h=document.documentElement,mm=window.matchMedia&&window.matchMedia.bind(window),v=null;
+ try{v=localStorage.getItem(K)}catch(e){}
+ var calme=function(){return h.classList.contains("calme")};
+ h.classList.toggle("calme",v==="non");
+ /* les scripts qui demandent prefers-reduced-motion reçoivent la réponse du bouton, à jour à chaque lecture */
+ if(mm)window.matchMedia=function(q){
+  if(/prefers-reduced-motion/.test(q)){var no=/no-preference/.test(q);
+   return{media:q,get matches(){return no?!calme():calme()},onchange:null,
+    addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){},dispatchEvent:function(){return false}}}
+  return mm(q)};
+ /* animations lancées par script : instantanées quand les animations sont coupées (la suite du code se déroule normalement) */
+ var EA=Element.prototype.animate;
+ if(EA)Element.prototype.animate=function(k,o){
+  if(calme()){o=typeof o==="number"?{}:Object.assign({},o||{});o.duration=1;o.delay=0;o.endDelay=0;o.iterations=1}
+  return EA.call(this,k,o)};
+ /* couper : on termine ou on arrête aussitôt tout ce qui bouge */
+ function stopper(){
+  if(document.getAnimations)document.getAnimations().forEach(function(x){
+   if(typeof CSSTransition!=="undefined"&&(x instanceof CSSTransition||x instanceof CSSAnimation))return;
+   try{x.finish()}catch(e){x.cancel()}});
+  window.dispatchEvent(new Event("hm-calme"));
+ }
+ var att=0;
+ window.hmAnimations=function(oui){
+  v=oui?"oui":"non";try{localStorage.setItem(K,v)}catch(e){}
+  clearTimeout(att);
+  if(oui)h.classList.remove("calme");
+  else att=setTimeout(function(){h.classList.add("calme");stopper()},330);   /* le temps que l'interrupteur finisse de basculer */
+ };
+})();
+</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f3efe7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12151c" media="(prefers-color-scheme: dark)">
+<title>Deutsch mit Herrn Martin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3efe7;
+  --white:#ffffff;
+  --navy:#1c2433;
+  --muted:#626b7a;
+  --line:#e2dccf;
+  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --sans:"Nunito","Segoe UI",Arial,sans-serif;
+  /* couleurs des ateliers */
+  --lesen:#1f7a74;   --lesen-bg:#e3f3f1;
+  --schreib:#c8641e; --schreib-bg:#fcede2;
+  --sprache:#6a46b8; --sprache-bg:#efe9fb;
+  --quest:#2f6b3a;   --quest-bg:#e5f1e6;
+  --verben:#b3263a;  --verben-bg:#fbe6e9;
+  --flag-k:#111111;  /* bande noire du drapeau dans le titre */
+  color-scheme:light dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  overflow-x:clip;
+  min-height:100vh;
+  background:var(--bg);
+  color:var(--navy);
+  font-family:var(--sans);
+}
+.shell{
+  width:min(1120px,calc(100% - 48px));
+  margin:0 auto;
+  padding:52px 0 28px;
+}
+
+/* ---------- En-tête ---------- */
+header{text-align:center;margin-bottom:28px}
+h1{
+  margin:0;
+  font-family:var(--serif);
+  font-size:clamp(2.2rem,6vw,4.2rem);
+  line-height:1.05;
+  letter-spacing:-.02em;
+  font-weight:800;
+}
+/* titre : une fumée aux couleurs du drapeau naît dans une lettre au hasard,
+   remplit la lettre progressivement puis passe à ses voisines (piloté par le script) */
+h1 .title-wrap{position:relative;display:inline-block}
+h1 .l{position:relative;display:inline-block}
+h1 .fill{
+  position:absolute;
+  /* zone agrandie : jambages, points et empattements sont couverts eux aussi */
+  top:-.3em;bottom:-.3em;left:-.2em;right:-.2em;
+  padding:.3em .2em;
+  color:transparent;
+  -webkit-background-clip:text;
+          background-clip:text;
+  background-repeat:no-repeat;
+  visibility:hidden;
+  pointer-events:none;
+}
+.subtitle{
+  margin:16px 0 0;
+  font-family:var(--serif);
+  font-size:clamp(1.2rem,3.2vw,2rem);
+  font-style:italic;
+  font-weight:600;
+}
+.intro{
+  max-width:720px;
+  margin:10px auto 0;
+  color:var(--muted);
+  font-size:clamp(.95rem,1.8vw,1.1rem);
+  line-height:1.55;
+}
+
+/* ---------- Mot du jour (bandeau compact) ---------- */
+.wotd{
+  max-width:980px;
+  margin:0 auto 28px;
+  padding:12px 22px;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  justify-content:center;
+  column-gap:16px;
+  row-gap:4px;
+  background:var(--white);
+  border:2px dashed #d7cdb8;
+  border-radius:18px;
+  text-align:center;
+}
+.wotd p{margin:0}
+.wotd-label{
+  color:var(--muted);
+  font-size:.72rem;
+  font-weight:800;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+.wotd-word{
+  font-family:var(--serif);
+  font-size:1.45rem;
+  font-weight:800;
+}
+.wotd-word .art{color:var(--muted);font-weight:600;font-size:.72em}
+.wotd-fr{color:var(--muted);font-style:italic}
+.wotd-ex{font-size:.98rem}
+.wotd-label{flex-basis:100%}
+/* étiquette « Das Wort des Tages » : pastille avec un petit drapeau */
+.wotd-label span{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:4px 12px 4px 10px;
+  color:var(--navy);
+  background:color-mix(in srgb,var(--navy) 8%,transparent);
+  border-radius:999px;
+  font-size:.8rem;
+  letter-spacing:.14em;
+}
+.wotd-label span::before{
+  content:"";
+  width:12px;height:9px;
+  border-radius:2px;
+  background:linear-gradient(to bottom,#111 0 33.3%,#d10f0f 33.3% 66.6%,#ffc400 66.6%);
+  box-shadow:0 0 0 1px rgba(255,255,255,.25);
+}
+.wotd-more{flex-basis:100%;color:var(--muted);font-size:.78rem}
+/* lien Duden : pas de surlignage ni de cadre au toucher / au clic */
+.wotd-more{-webkit-tap-highlight-color:transparent}
+.wotd-more:focus,.wotd-more:active{outline:none}
+.wotd-more:focus-visible{outline:2px solid var(--muted);outline-offset:3px;border-radius:4px}
+
+/* ---------- Grilles ---------- */
+.section-label{
+  margin:0 0 14px;
+  text-align:center;
+  color:var(--muted);
+  font-size:.8rem;
+  font-weight:800;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+.section-label-2{margin-top:26px}
+.divider{
+  width:min(900px,100%);
+  height:0;
+  margin:26px auto;
+  border:0;
+  border-top:1px solid #d9d1c1;
+}
+.grid{display:grid;gap:20px}
+.grid-main{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid-extra{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  max-width:900px;
+  margin:0 auto;
+  gap:18px;
+}
+
+/* ---------- Cartes ---------- */
+.card{
+  --c:var(--navy);--cbg:#eee;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  padding:26px 22px;
+  text-align:center;
+  color:var(--navy);
+  background:var(--white);
+  border:2px solid var(--line);
+  border-color:color-mix(in srgb,var(--c) 22%,#ffffff);
+  box-shadow:0 2px 8px rgba(28,36,51,.05);
+  border-radius:22px;
+  text-decoration:none;
+  transition:box-shadow .25s ease;
+}
+.card{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none}
+.card:focus{outline:none}
+.card:focus-visible{outline:3px solid var(--c);outline-offset:4px}
+
+/* ombre au passage du doigt, même sans clic (pendant le défilement) */
+
+/* animation : le liseré de contour se remplit, sans agrandir la carte */
+@property --fill{syntax:"<angle>";inherits:false;initial-value:0deg}
+@property --from{syntax:"<angle>";inherits:false;initial-value:0deg}
+.card::after{
+  content:"";
+  position:absolute;
+  inset:-2px;
+  border-radius:inherit;
+  padding:2px;
+  background:conic-gradient(transparent var(--from),var(--c) var(--from) var(--fill),transparent 0);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+          mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  pointer-events:none;
+  transition:--fill .45s ease-out,--from .45s ease-in-out;
+}
+/* rempli : le trait fait le tour de la carte */
+.card.filled::after{--fill:360deg}
+/* en train de se vider : le début du trait rattrape la fin, dans le même sens */
+.card.emptying::after{--fill:360deg;--from:360deg}
+/* remise à zéro invisible, sans animation */
+.card.reset::after{transition:none}
+@media(hover:hover){
+}
+.icon{
+  width:56px;height:56px;
+  flex:none;
+  display:grid;place-items:center;
+  color:var(--c);
+  background:var(--cbg);
+  border-radius:16px;
+}
+.icon svg{width:30px;height:30px}
+.icon-text{font-size:15px;font-weight:800;letter-spacing:-.04em}
+.icon-text .v{display:inline-block;font-weight:inherit}
+.card h2{
+  margin:0;
+  font-family:var(--serif);
+  font-size:clamp(1.25rem,2.2vw,1.65rem);
+  line-height:1.2;
+  font-weight:800;
+}
+.card p{
+  max-width:360px;
+  margin:0;
+  color:var(--muted);
+  font-size:.98rem;
+  line-height:1.45;
+}
+.go{
+  color:var(--c);
+  font-size:.8rem;
+  font-weight:800;
+  letter-spacing:.08em;
+  white-space:nowrap;
+}
+.badge{
+  position:absolute;
+  top:14px;right:14px;
+  padding:3px 10px;
+  color:var(--white);
+  background:var(--c);
+  border-radius:999px;
+  font-size:.7rem;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+/* cases du haut : icône et titre alignés en haut, bouton aligné en bas, quelle que soit la longueur du texte */
+.grid-main .card{justify-content:flex-start}
+.grid-main .card p{flex:1 1 auto}
+.lesen{--c:var(--lesen);--cbg:var(--lesen-bg)}
+.schreib{--c:var(--schreib);--cbg:var(--schreib-bg)}
+.sprache{--c:var(--sprache);--cbg:var(--sprache-bg)}
+.quest{--c:var(--quest);--cbg:var(--quest-bg)}
+.verben{--c:var(--verben);--cbg:var(--verben-bg)}
+
+/* Carte « en ligne » : icône à gauche, texte à droite, flèche au bout */
+.card.small{
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  grid-template-areas:"icon title go" "icon text go";
+  /* le titre reste en haut, le texte prend la place restante : titres alignés d'une case à l'autre */
+  grid-template-rows:auto 1fr;
+  align-items:center;
+  column-gap:16px;
+  row-gap:2px;
+  padding:16px 20px;
+  text-align:left;
+  border-radius:18px;
+}
+.card.small .icon{grid-area:icon;width:46px;height:46px;border-radius:14px}
+.card.small .icon svg{width:24px;height:24px}
+.card.small .icon-text{font-size:13px}
+.card.small h2{grid-area:title;font-size:1.25rem;align-self:start}
+.card.small p{grid-area:text;font-size:.88rem;max-width:none;align-self:start}
+.card.small .go{grid-area:go;font-size:1.3rem}
+.card.small .go-txt{display:none}
+
+/* flèches : léger va-et-vient vers la droite, décalé d'une carte à l'autre */
+.arrow{display:inline-block;animation:nudge 5s ease-in-out infinite}
+.grid-main .card:nth-child(2) .arrow{animation-delay:.5s}
+.grid-main .card:nth-child(3) .arrow{animation-delay:1s}
+.grid-extra .card:nth-child(1) .arrow{animation-delay:1.5s}
+.grid-extra .card:nth-child(2) .arrow{animation-delay:2s}
+@keyframes nudge{
+  0%,70%,100%{transform:translateX(0)}
+  35%{transform:translateX(4px)}
+}
+/* au clic : la flèche file vers la droite, disparaît et revient par la gauche */
+.card.clicked .arrow{animation:dash .5s ease-in-out forwards}
+@keyframes dash{
+  0%{transform:translateX(0);opacity:1}
+  45%{transform:translateX(14px);opacity:0}
+  46%{transform:translateX(-10px);opacity:0}
+  100%{transform:translateX(0);opacity:1}
+}
+/* la flèche seule (cartes en ligne) recule un peu pour avoir la place de bouger */
+.card.small .go{margin-right:8px}
+
+/* silhouette de forêt sur la quête */
+.forest{
+  position:absolute;
+  left:0;right:0;bottom:0;
+  width:100%;height:34px;
+  color:var(--quest);
+  border-radius:0 0 14px 14px;
+  pointer-events:none;
+}
+/* montagnes en relief : chaîne lointaine pâle, puis versants éclairés à gauche et ombrés à droite */
+/* plans opaques (on ne voit jamais à travers une montagne), plus pâles au loin */
+.card.quest{--treebg:#fbfaf7}
+.card{--decorbg:#fbfaf7}
+.forest .far{fill:color-mix(in srgb,var(--quest) 8%,var(--treebg))}
+.forest .base{fill:color-mix(in srgb,var(--quest) 14%,var(--treebg))}
+.forest .lit{fill:color-mix(in srgb,var(--quest) 10%,var(--treebg))}
+.forest .shade{fill:color-mix(in srgb,var(--quest) 19%,var(--treebg))}
+/* petite lune en croissant, placée au hasard au-dessus des montagnes */
+.moon{
+  position:absolute;
+  width:12px;height:12px;
+  z-index:0;
+  color:#d9b54a;
+  opacity:.55;
+  pointer-events:none;
+}
+.moon svg{width:100%;height:100%;display:block}
+
+footer{
+  margin-top:26px;
+  text-align:center;
+  color:var(--muted);
+  font-size:.9rem;
+}
+
+/* ---------- Grand écran : tout tient dans la hauteur de la fenêtre ---------- */
+@media(min-width:861px){
+  .shell{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding:clamp(14px,3vh,40px) 0 clamp(10px,2vh,24px);
+  }
+  header{margin-bottom:clamp(12px,2.6vh,30px)}
+  h1{font-size:clamp(2.2rem,6.5vh,4.2rem)}
+  .subtitle{margin-top:clamp(6px,1.6vh,16px);font-size:clamp(1.15rem,3.4vh,2rem)}
+  .intro{margin-top:clamp(4px,1vh,10px)}
+  .wotd{margin-bottom:clamp(12px,2.6vh,28px);padding:clamp(8px,1.4vh,14px) 22px}
+  .section-label{margin-bottom:clamp(8px,1.4vh,14px)}
+  .section-label-2{margin-top:clamp(12px,2.6vh,26px)}
+  .divider{margin:clamp(14px,3vh,30px) auto}
+  .card{padding:clamp(14px,2.6vh,28px) 22px;gap:clamp(6px,1.2vh,12px)}
+  .grid-main .icon{width:clamp(42px,6vh,56px);height:clamp(42px,6vh,56px)}
+  .card.small{padding:clamp(10px,1.6vh,16px) 20px}
+  footer{margin-top:clamp(10px,2.4vh,26px)}
+}
+/* écrans peu hauts (ordinateurs portables) : on retire le superflu */
+@media(min-width:861px) and (max-height:760px){
+  .intro{display:none}
+  .grid-main p{font-size:.92rem}
+  h1{font-size:clamp(2rem,6vh,4rem)}
+  .wotd{row-gap:0;padding-top:6px;padding-bottom:6px}
+  .card{gap:6px}
+  .section-label-2{margin-top:12px}
+  .divider{margin:14px auto}
+}
+
+/* ---------- Tablette ---------- */
+@media(max-width:860px){
+  .grid-main{grid-template-columns:1fr}
+  .grid-main,.grid-extra{max-width:560px;margin:0 auto}
+  .grid-extra{grid-template-columns:1fr}
+  /* toutes les cartes en ligne, plus compactes */
+  .card,.card.small{
+    display:grid;
+    grid-template-columns:auto 1fr auto;
+    grid-template-areas:"icon title go" "icon text go";
+    grid-template-rows:auto 1fr;
+    align-items:center;
+    column-gap:14px;
+    row-gap:2px;
+    padding:14px 16px;
+    text-align:left;
+    border-radius:18px;
+  }
+  .card .icon,.card.small .icon{grid-area:icon;width:44px;height:44px;border-radius:13px}
+  .card .icon svg,.card.small .icon svg{width:23px;height:23px}
+  .card .icon-text,.card.small .icon-text{font-size:13px}
+  .card h2,.card.small h2{grid-area:title;font-size:1.2rem;align-self:start}
+  .card p,.card.small p{grid-area:text;font-size:.86rem;line-height:1.4;max-width:none;align-self:start}
+  .card .go,.card.small .go{grid-area:go;font-size:1.25rem}
+  .card .go-txt{display:none}
+  .card .go{margin-right:8px}
+  .badge{top:8px;right:10px;padding:2px 8px;font-size:.62rem}
+}
+
+/* ---------- Smartphone ---------- */
+@media(max-width:680px){
+  .shell{width:calc(100% - 24px);padding:16px 0 10px}
+  /* --vs : espace supplémentaire réparti par le script quand l'écran est assez haut */
+  header{margin-bottom:calc(12px + var(--vs,0px))}
+  /* titre sur une seule ligne : la taille suit la largeur de l'écran */
+  h1{font-size:min(2.1rem,calc((100vw - 28px) / 14));white-space:nowrap}
+  .subtitle{margin-top:8px;font-size:1.1rem}
+  .intro{display:none}
+  .wotd{margin-bottom:calc(12px + var(--vs,0px));padding:8px 12px;column-gap:8px;border-radius:14px}
+  .wotd-word{font-size:1.15rem}
+  .wotd-fr{font-size:.88rem}
+  .wotd-ex{flex-basis:100%;font-size:.85rem}
+  .wotd-more{font-size:.74rem}
+  .section-label{margin-bottom:8px;font-size:.7rem}
+  .section-label-2{margin-top:18px}
+  .divider{margin:calc(15px + var(--vs,0px)) auto}
+  .grid-main,.grid-extra{gap:calc(12px + var(--vs,0px))}
+  .card,.card.small{padding:10px 13px;column-gap:12px;border-radius:16px}
+  .card .icon,.card.small .icon{width:40px;height:40px;border-radius:12px}
+  .card .icon svg,.card.small .icon svg{width:21px;height:21px}
+  .card h2,.card.small h2{font-size:1.1rem}
+  .card p,.card.small p{font-size:.82rem;line-height:1.35}
+  .forest{height:24px}
+  footer{margin-top:12px;font-size:.8rem}
+}
+/* défilement bloqué quand toute la page tient dans l'écran */
+html.locked,html.locked body{height:100%;overflow:hidden;overscroll-behavior:none}
+/* =====================================================================
+   STYLE « VERRE LIQUIDE » (inspiré de Liquid Glass d'Apple)
+   ===================================================================== */
+.card,.wotd{
+  background:linear-gradient(160deg,rgba(255,255,255,.82) 0%,rgba(255,255,255,.58) 55%,rgba(255,255,255,.68) 100%);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);
+          backdrop-filter:blur(22px) saturate(180%);
+  border:2px solid rgba(255,255,255,.55);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.95),
+    inset 0 -1px 1px rgba(255,255,255,.35),
+    inset 0 0 34px rgba(255,255,255,0),
+    inset 0 0 0 600px rgba(255,255,255,0),
+    0 14px 48px -8px rgba(28,36,51,.07);
+  /* retour au repos : la couleur s'efface lentement */
+  transition:box-shadow 2s ease-in-out;
+}
+.wotd{border-style:solid}
+/* reflet lumineux sur le bord, plus fort en haut à gauche et en bas à droite */
+@property --rim{syntax:"<angle>";inherits:false;initial-value:135deg}
+.card::before,.wotd::before{
+  content:"";
+  position:absolute;
+  inset:-2px;
+  border-radius:inherit;
+  padding:1.5px;
+  background:linear-gradient(var(--rim),
+    rgba(255,255,255,.95) 0%,
+    rgba(255,255,255,.15) 35%,
+    rgba(255,255,255,0) 55%,
+    rgba(255,255,255,.55) 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+          mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  pointer-events:none;
+}
+.wotd{position:relative}
+/* au survol, au passage du doigt et au clic : le verre se teinte de la couleur de l'atelier
+   et projette une ombre colorée */
+.card{
+  --glow:color-mix(in srgb,var(--c) 13%,transparent);
+  --tint:color-mix(in srgb,var(--c) 14%,transparent);
+  --veil:color-mix(in srgb,var(--c) 7%,transparent);
+}
+/* une fois touchée (ou survolée), la case reste teintée */
+.card.lit,.card.filled{
+  transition:box-shadow 1.6s ease-out 0s;
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.95),
+    inset 0 -1px 1px rgba(255,255,255,.35),
+    inset 0 0 34px rgba(255,255,255,0),
+    inset 0 0 0 600px rgba(255,255,255,0),
+    0 10px 30px -10px var(--glow);
+}
+
+/* fumée toujours présente dans le verre, qui dérive lentement et reste très effacée ;
+   au passage du doigt ou de la souris elle se colore et suit le mouvement */
+.smoke{
+  position:absolute;
+  inset:0;
+  z-index:0;
+  border-radius:inherit;
+  overflow:hidden;
+  pointer-events:none;
+}
+/* voile coloré de la case (apparaît quand la case est « allumée ») */
+.smoke .tint{
+  position:absolute;
+  inset:0;
+  background:var(--veil);
+  box-shadow:inset 0 0 34px var(--tint);
+  opacity:0;
+  transition:opacity 2s ease-in-out;
+}
+/* nappes de fumée qui dérivent */
+.smoke .gust{position:absolute;inset:0}
+.smoke .b1,.smoke .b2,.smoke .b3,.smoke .follow{
+  position:absolute;
+  aspect-ratio:1;
+  border-radius:50%;
+  background:radial-gradient(circle,color-mix(in srgb,var(--c) 26%,transparent) 0%,transparent 68%);
+  filter:blur(16px);
+}
+/* taille, point de départ et trajet de chaque nappe : tirés au hasard par le script */
+.smoke .b1{opacity:0.24}
+.smoke .b2{opacity:0.2}
+.smoke .b3{opacity:0.16}
+.smoke .b1,.smoke .b2,.smoke .b3{left:0;top:0;width:60%;transition:opacity 2s ease-in-out;will-change:transform}
+/* nappe qui suit le doigt ou la souris */
+.smoke .follow{
+  width:min(55%,220px);
+  left:0;top:0;
+  opacity:0;
+  transform:translate(var(--fx,0px),var(--fy,0px)) translate(-50%,-50%);
+  transition:opacity 2s ease-in-out;
+}
+/* case allumée : la fumée se colore, apparition plus rapide que la disparition */
+/* coloration progressive et plus légère */
+.card.lit .smoke .tint,.card.filled .smoke .tint{opacity:0.64;transition:opacity 1.8s ease-in-out}
+.card.lit .smoke .b1,.card.filled .smoke .b1{opacity:0.4;transition:opacity 1.8s ease-in-out}
+.card.lit .smoke .b2,.card.filled .smoke .b2{opacity:0.34;transition:opacity 1.8s ease-in-out}
+.card.lit .smoke .b3,.card.filled .smoke .b3{opacity:0.28;transition:opacity 1.8s ease-in-out}
+.card.lit .smoke .follow{opacity:0.6;transition:opacity 1.2s ease-in-out}
+@keyframes smokeA{
+  0%  {transform:translate(0,0) scale(1)}
+  50% {transform:translate(35%,25%) scale(1.25)}
+  100%{transform:translate(70%,5%) scale(.9)}
+}
+@keyframes smokeB{
+  0%  {transform:translate(0,0) scale(1.1)}
+  50% {transform:translate(-40%,-20%) scale(.85)}
+  100%{transform:translate(-75%,-35%) scale(1.2)}
+}
+/* le contenu de la case passe au-dessus de la fumée */
+.card{isolation:isolate}
+.card > :not(.smoke):not(.badge):not(.forest):not(.knight-path):not(.moon):not(.decor){position:relative;z-index:1}
+.card > .badge{z-index:2}
+
+/* légère surbrillance qui fait lentement le tour du contour des cases */
+.card::before{animation:rim 32s linear infinite}
+.grid-main .card:nth-child(2)::before{animation-delay:-6s}
+.grid-main .card:nth-child(3)::before{animation-delay:-12s}
+.grid-extra .card:nth-child(1)::before{animation-delay:-18s}
+.grid-extra .card:nth-child(2)::before{animation-delay:-24s}
+@keyframes rim{from{--rim:135deg}to{--rim:495deg}}
+
+/* petit chevalier qui traverse parfois la forêt de la case Schwarzwald Quest */
+.knight-path{
+  position:absolute;
+  left:0;right:0;bottom:0;
+  height:40px;
+  z-index:1;
+  overflow:hidden;
+  border-radius:0 0 16px 16px;
+  pointer-events:none;
+}
+.knight{
+  position:absolute;
+  left:0;bottom:-1px;                 /* les pieds posés sur le sol, au pied des montagnes */
+  width:16px;height:20px;
+  color:var(--quest);
+  opacity:0;
+  transform-origin:50% 100%;
+}
+.knight svg{width:100%;height:100%;display:block;animation:knightBob .5s ease-in-out infinite alternate}
+.knight .leg1{transform-origin:9px 17px;animation:knightLeg .5s ease-in-out infinite alternate}
+.knight .leg2{transform-origin:11px 17px;animation:knightLeg .5s ease-in-out infinite alternate-reverse}
+/* sapins placés au hasard ; certains devant le chevalier, d'autres derrière */
+.trees{position:absolute;inset:0}
+.tree{
+  position:absolute;
+  bottom:0;
+  aspect-ratio:24/40;
+  /* sapins plus soutenus que les montagnes, et légèrement plus sombres (vert profond) pour bien se détacher */
+  --tree:color-mix(in srgb,var(--quest) 82%,#0c2a14);
+  background:color-mix(in srgb,var(--tree) 36%,var(--treebg));
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 40'%3E%3Cpath d='M10.4 40V31.8h3.2V40ZM12.0 0.0L18.0 13.8H6.0ZM12.0 7.2L19.9 21.6H4.1ZM12.0 14.4L22.1 32.8H1.9Z' fill='black'/%3E%3C/svg%3E") center bottom / contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 40'%3E%3Cpath d='M10.4 40V31.8h3.2V40ZM12.0 0.0L18.0 13.8H6.0ZM12.0 7.2L19.9 21.6H4.1ZM12.0 14.4L22.1 32.8H1.9Z' fill='black'/%3E%3C/svg%3E") center bottom / contain no-repeat;
+}
+/* profondeur, de l'arrière vers l'avant :
+   chaîne lointaine (0) < chevalier au loin (1) < chaîne proche (2) < sapins du fond (3) < chevalier proche (4) < sapins de devant (5) */
+.knight-path .forest{z-index:0}
+.knight-path .forest.near-range{z-index:2}
+.knight.far{z-index:1;bottom:5px;filter:blur(.5px)}   /* plus haut, plus petit et un peu flou : il marche derrière la chaîne proche */
+.knight.near{z-index:4}
+.tree.back{z-index:3;background:color-mix(in srgb,var(--tree) 27%,var(--treebg))}
+.tree.front{z-index:5}
+@keyframes knightBob{from{transform:translateY(0)}to{transform:translateY(-.8px)}}
+@keyframes knightLeg{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+@media(max-width:860px){
+  .knight-path{height:30px;border-radius:0 0 14px 14px}
+  .knight{width:13px;height:16px}
+  .knight.far{bottom:2px}
+}
+
+/* ---------- décors de bas de case (étagère, écriture, onde sonore, voyelles) ---------- */
+.decor{
+  position:absolute;
+  left:0;right:0;bottom:0;
+  height:40px;
+  z-index:0;
+  overflow:hidden;
+  border-radius:0 0 18px 18px;
+  pointer-events:none;
+}
+.decor.full{top:0;height:auto;border-radius:inherit}
+@media(max-width:860px){ .decor{height:24px;border-radius:0 0 14px 14px} .decor.full{height:auto} }
+.decor:not(.full){
+  -webkit-mask-image:linear-gradient(to top,#000 55%,rgba(0,0,0,.35) 100%);
+          mask-image:linear-gradient(to top,#000 55%,rgba(0,0,0,.35) 100%);
+}
+/* Lesen : livres (dos avec bandes et étiquette), quelques livres penchés ou couchés */
+.decor .book{
+  position:absolute;
+  bottom:2px;
+  border-radius:2px 2px 0 0;
+  --band:rgba(255,255,255,.55);
+  background-image:
+    linear-gradient(to bottom,transparent 11%,var(--band) 11% 15%,transparent 15% 84%,var(--band) 84% 88%,transparent 88%);
+  box-shadow:inset -1px 0 0 rgba(0,0,0,.06);
+}
+.decor .book.label{
+  background-image:
+    linear-gradient(to bottom,transparent 11%,var(--band) 11% 15%,transparent 15% 84%,var(--band) 84% 88%,transparent 88%),
+    linear-gradient(to bottom,transparent 36%,var(--band) 36% 54%,transparent 54%);
+  background-size:100% 100%,60% 100%;
+  background-position:0 0,50% 0;
+  background-repeat:no-repeat;
+}
+.decor .book.flat{border-radius:2px;background-image:linear-gradient(to right,transparent 8%,var(--band) 8% 12%,transparent 12% 88%,var(--band) 88% 92%,transparent 92%)}
+.decor .shelf{position:absolute;bottom:0;height:2px;border-radius:1px;background:color-mix(in srgb,var(--c) 26%,var(--decorbg))}
+/* Schreiben : mots qui s'écrivent */
+.decor svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.decor .word{font-family:var(--serif);font-style:italic;font-weight:600}
+/* Aussprache : onde sonore */
+.decor .bar{position:absolute;width:3px;border-radius:2px;transform-origin:50% 50%;animation:breath var(--d,4s) ease-in-out infinite alternate;animation-delay:var(--dl,0s)}
+.decor .bar i{display:block;width:100%;height:100%;border-radius:inherit;background:color-mix(in srgb,var(--c) 20%,var(--decorbg))}
+@keyframes breath{from{transform:scaleY(.78)}to{transform:scaleY(1)}}
+/* Starke Verben : grande voyelle en filigrane */
+.decor .vowel{
+  position:absolute;
+  bottom:-.16em;
+  font-family:var(--serif);
+  font-weight:800;
+  line-height:1;
+  color:color-mix(in srgb,var(--c) 10%,var(--decorbg));
+  opacity:0;
+  transition:opacity 1.6s ease-in-out;
+}
+.decor .vowel.on{opacity:1}
+
+/* icônes en verre teinté */
+.icon{
+  background:linear-gradient(160deg,rgba(255,255,255,.75),var(--cbg));
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.9),0 2px 6px rgba(28,36,51,.06);
+}
+/* navigateurs sans effet de flou : verre plus opaque pour rester lisible */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .card,.wotd{background:rgba(255,255,255,.86)}
+}
+
+/* =====================================================================
+   MODE SOMBRE : suit automatiquement le réglage de l'appareil
+   ===================================================================== */
+@media(prefers-color-scheme:dark){
+  .decor .book{--band:rgba(255,255,255,.12)}
+  :root{
+    --bg:#12151c;
+    --white:#1b1f29;
+    --navy:#e9ecf2;
+    --muted:#c4cbd7;   /* textes secondaires : plus clairs pour la lisibilité, mais un cran sous le blanc des titres */
+    --line:#2a2f3a;
+    /* couleurs des ateliers éclaircies pour rester lisibles sur fond sombre */
+    --lesen:#4cc2b8;   --lesen-bg:#14302e;
+    --schreib:#f0904a; --schreib-bg:#3a2516;
+    --sprache:#a88af0; --sprache-bg:#272040;
+    --quest:#6cc07a;   --quest-bg:#1a2e1e;
+    --verben:#f06a7c;  --verben-bg:#3a1820;
+    --flag-k:#4a4a4a;  /* noir du drapeau éclairci pour se voir sur fond sombre */
+  }
+  .divider{border-top-color:#2a2f3a}
+  .badge{color:#10131a}
+  /* verre fumé sombre */
+  .card,.wotd{
+    background:linear-gradient(160deg,rgba(255,255,255,.09) 0%,rgba(255,255,255,.04) 55%,rgba(255,255,255,.06) 100%);
+    border-color:rgba(255,255,255,.10);
+    box-shadow:
+      inset 0 1px 1px rgba(255,255,255,.16),
+      inset 0 -1px 1px rgba(255,255,255,.05),
+      inset 0 0 34px rgba(255,255,255,0),
+      inset 0 0 0 600px rgba(255,255,255,0),
+      0 14px 48px -8px rgba(0,0,0,.45);
+  }
+  .card{
+    --glow:color-mix(in srgb,var(--c) 22%,transparent);
+    --tint:color-mix(in srgb,var(--c) 22%,transparent);
+    --veil:color-mix(in srgb,var(--c) 11%,transparent);
+  }
+  .card.lit,.card.filled{
+    box-shadow:
+      inset 0 1px 1px rgba(255,255,255,.16),
+      inset 0 -1px 1px rgba(255,255,255,.05),
+      inset 0 0 34px rgba(255,255,255,0),
+      inset 0 0 0 600px rgba(255,255,255,0),
+      0 10px 30px -10px var(--glow);
+  }
+  .card::before,.wotd::before{
+    background:linear-gradient(var(--rim),
+      rgba(255,255,255,.32) 0%,
+      rgba(255,255,255,.05) 35%,
+      rgba(255,255,255,0) 55%,
+      rgba(255,255,255,.16) 100%);
+  }
+  .icon{
+    background:linear-gradient(160deg,rgba(255,255,255,.10),var(--cbg));
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.15),0 2px 6px rgba(0,0,0,.3);
+  }
+  .card.quest{--treebg:#1d212b}
+  .card{--decorbg:#1d212b}
+  .forest .far{fill:color-mix(in srgb,var(--quest) 12%,var(--treebg))}
+  .forest .base{fill:color-mix(in srgb,var(--quest) 20%,var(--treebg))}
+  .forest .lit{fill:color-mix(in srgb,var(--quest) 25%,var(--treebg))}
+  .forest .shade{fill:color-mix(in srgb,var(--quest) 27%,var(--treebg))}
+  /* mode sombre : sapins plus lumineux que les montagnes */
+  .tree{--tree:var(--quest);background:color-mix(in srgb,var(--tree) 44%,var(--treebg))}
+  .tree.back{background:color-mix(in srgb,var(--tree) 34%,var(--treebg))}
+  .moon{color:#f3dc8c;opacity:.7}
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .card,.wotd{background:rgba(30,34,44,.92)}
+  }
+}
+
+/* pied de page toujours visible, fixé tout en bas de l'écran */
+footer{
+  position:fixed;
+  left:0;right:0;bottom:0;
+  z-index:5;
+  margin:0 !important;
+  padding:8px 12px calc(10px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top,var(--bg) 55%,transparent);
+  pointer-events:none;
+}
+.shell{padding-bottom:46px !important}
+@media(max-width:680px){ .shell{padding-bottom:38px !important} }
+
+/* cases en ligne (tablette / téléphone) : zone du doigt plus petite et plus discrète, coloration plus douce */
+@media(max-width:860px){
+  .smoke .follow{width:110px;filter:blur(14px)}
+  .card.lit .smoke .follow{opacity:0.44;transition:opacity 1.4s ease-in-out}
+  .card.lit .smoke .tint,.card.filled .smoke .tint{opacity:0.48;transition:opacity 2.2s ease-in-out}
+  .card.lit .smoke .b1,.card.filled .smoke .b1{opacity:0.32;transition:opacity 2.2s ease-in-out}
+  .card.lit .smoke .b2,.card.filled .smoke .b2{opacity:0.27;transition:opacity 2.2s ease-in-out}
+  .card.lit .smoke .b3,.card.filled .smoke .b3{opacity:0.22;transition:opacity 2.2s ease-in-out}
+}
+
+/* ---------- Téléphone en paysage : tout sur un écran, centré ---------- */
+@media(orientation:landscape) and (max-height:520px){
+  .shell{
+    width:calc(100% - 32px);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding:8px 0 34px !important;
+  }
+  header{margin-bottom:8px}
+  h1{font-size:clamp(1.6rem,5.2vw,2.3rem);white-space:nowrap}
+  .subtitle{margin-top:2px;font-size:1rem}
+  .intro{display:none}
+  .wotd{margin:0 auto 10px;padding:5px 14px;row-gap:0}
+  .wotd-label{flex-basis:auto}
+  .wotd-word{font-size:1.1rem}
+  .wotd-ex{font-size:.85rem}
+  .wotd-more{flex-basis:auto;font-size:.72rem}
+  .grid-main{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none;gap:10px}
+  .grid-extra{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none;gap:10px}
+  .divider{margin:9px auto}
+  .card,.card.small{padding:9px 11px;column-gap:9px;border-radius:15px}
+  .card .icon,.card.small .icon{width:34px;height:34px;border-radius:10px}
+  .card .icon svg,.card.small .icon svg{width:18px;height:18px}
+  .card h2,.card.small h2{font-size:1rem}
+  .card p,.card.small p{font-size:.74rem;line-height:1.3}
+  .card .go,.card.small .go{font-size:1.05rem;margin-right:4px}
+  .badge{top:5px;right:7px}
+  footer{padding-bottom:calc(6px + env(safe-area-inset-bottom));font-size:.75rem}
+}
+
+/* grand écran et paysage : espace supplémentaire (--vd) ajouté entre les blocs par le script */
+html.spread-wide .wotd{margin-top:var(--vd,0px)}
+html.spread-wide main{margin-top:var(--vd,0px)}
+html.spread-wide .grid-main{margin-bottom:var(--vd,0px)}
+html.spread-wide .grid-extra{margin-top:var(--vd,0px)}
+
+/* =====================================================================
+   MOT DU JOUR : case simple (titre seul) ; au toucher, le mot s'écrit,
+   on devine l'article, on l'écoute, puis la carte se retourne
+   ===================================================================== */
+.wotd{display:block !important;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:12px 18px 14px}
+.wotd:focus{outline:none}
+.wotd:focus-visible{outline:3px solid color-mix(in srgb,var(--navy) 30%,transparent);outline-offset:4px}
+.wd-title-row{margin:0}
+.wd-title{
+  display:inline-block;
+  padding:4px 14px;
+  color:var(--navy);
+  background:color-mix(in srgb,var(--navy) 8%,transparent);
+  border-radius:999px;
+  font-size:.8rem;
+  font-weight:800;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  transition:transform .6s cubic-bezier(.3,.1,.2,1),opacity .28s ease;
+}
+.wd-title.fade{opacity:0}
+.wd-title{white-space:nowrap}
+.wd-title .tl{display:inline-block;white-space:pre}
+/* fermée : seul le titre, centré ; le contenu garde sa place (la page ne bouge pas) */
+/* fermée : seulement le titre, case compacte */
+.wotd.closed{padding-top:9px !important;padding-bottom:9px !important}
+.wd-stage{position:relative;margin-top:8px;perspective:900px;transition:opacity .5s ease .15s}
+.wotd.closed .wd-stage{display:none}
+.wd-flip{display:grid;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.1,.2,1)}
+.wotd.flipped .wd-flip{transform:rotateY(180deg)}
+.wd-face{
+  grid-area:1/1;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  align-items:center;
+  gap:4px 14px;
+  padding:0 34px;
+  -webkit-backface-visibility:hidden;
+          backface-visibility:hidden;
+}
+.wd-back{transform:rotateY(180deg)}
+/* recto */
+.wd-word{position:relative;font-family:var(--serif);font-size:1.6rem;font-weight:800;line-height:1.2;white-space:nowrap}
+.wd-art{display:inline-block;max-width:0;overflow:hidden;vertical-align:-.27em;opacity:0;color:var(--muted);font-size:.72em;font-weight:600;transition:max-width .6s ease,opacity .6s ease}
+.wd-art.show{opacity:1}
+.wd-art.instant{transition:none}
+.wd-front{transition:opacity .28s ease}
+.wd-front.swap{opacity:0}
+.wd-back{transition:opacity .28s ease}
+.wd-back.swap{opacity:0}
+/* changement de mot : l'ancien état (article, boutons colorés) disparaît d'un coup, sans traîner */
+.wd-front.instant *{transition:none !important;animation:none !important}
+/* le haut-parleur du recto n'apparaît qu'une fois le mot écrit */
+.wd-front .wd-say{opacity:0;pointer-events:none;transition:opacity .5s ease}
+.wd-front.written .wd-say{opacity:1;pointer-events:auto}
+.wd-ink{display:inline-block}
+.wd-nib{position:absolute;left:0;top:0;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:var(--navy);opacity:0;transition:opacity .4s}
+.wd-say{
+  width:32px;height:32px;
+  display:inline-grid;place-items:center;
+  padding:0;border:0;border-radius:50%;
+  color:var(--navy);
+  background:color-mix(in srgb,var(--navy) 7%,transparent);
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.wd-say svg{width:17px;height:17px}
+.wd-say:focus{outline:none}
+.wd-say:focus-visible{outline:2px solid var(--muted);outline-offset:2px}
+.wd-choices{display:inline-flex;gap:8px;opacity:0;transform:translateY(4px);transition:opacity .5s ease,transform .5s ease}
+.wd-choices.show{opacity:1;transform:none}
+/* trois boutons identiques, toujours dans le même ordre : aucun indice avant le choix */
+.wd-btn{
+  min-width:52px;
+  padding:5px 12px;
+  font:inherit;font-weight:800;font-size:.95rem;
+  color:var(--navy);
+  background:color-mix(in srgb,var(--navy) 6%,transparent);
+  border:1px solid color-mix(in srgb,var(--navy) 14%,transparent);
+  border-radius:999px;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:background .4s,color .4s,border-color .4s,opacity .4s;
+}
+.wd-btn:focus{outline:none}
+.wd-btn:focus-visible{outline:2px solid var(--muted);outline-offset:2px}
+.wd-btn.ok{color:#fff;background:#2f8a57;border-color:#2f8a57}
+.wd-btn.ko{color:#fff;background:#c43b4a;border-color:#c43b4a;animation:wdShake .45s}
+.wd-btn.dim{opacity:.35}
+@keyframes wdShake{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+/* verso */
+.wd-head{display:inline-flex;align-items:center;gap:10px}
+.wd-full{font-family:var(--serif);font-size:1.35rem;font-weight:800}
+.wd-full .a{color:var(--muted);font-weight:600;font-size:.78em}
+.wd-fr{color:var(--muted);font-style:italic}
+.wd-ex{flex-basis:100%;font-size:.98rem}
+.wd-more{flex-basis:100%;color:var(--muted);font-size:.78rem;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.wd-more:focus,.wd-more:active{outline:none}
+.wd-more:focus-visible{outline:2px solid var(--muted);outline-offset:3px;border-radius:4px}
+/* flèches : jours précédents, apparaissent après la première réponse */
+.wd-arrow{
+  position:absolute;top:50%;z-index:2;
+  width:28px;height:28px;margin-top:-14px;
+  display:grid;place-items:center;
+  padding:0 0 2px;border:0;border-radius:50%;
+  font:800 1.2rem/1 var(--sans);
+  color:var(--navy);
+  background:color-mix(in srgb,var(--navy) 7%,transparent);
+  cursor:pointer;
+  opacity:0;visibility:hidden;
+  transition:opacity .5s,visibility 0s .5s;
+  -webkit-tap-highlight-color:transparent;
+}
+.wd-arrow:focus{outline:none}
+.wd-arrow:focus-visible{outline:2px solid var(--muted);outline-offset:2px}
+.wd-prev{left:0}
+.wd-next{right:0}
+.wotd.nav .wd-arrow{opacity:1;visibility:visible;transition:opacity .5s}
+.wotd.nav .wd-arrow[disabled]{opacity:.2;cursor:default}
+/* flèches inactives pendant l'écriture et les changements de carte */
+.wotd.nav.busy .wd-arrow{opacity:.3;pointer-events:none}
+@media(prefers-color-scheme:dark){
+  .wd-btn.ok{background:#3aa66b;border-color:#3aa66b}
+  .wd-btn.ko{background:#d4515f;border-color:#d4515f}
+}
+/* grand écran peu haut (portable) : case plus compacte pour que tout tienne */
+@media(min-width:861px) and (max-height:760px){
+  .wotd{padding:8px 18px 9px}
+  .wd-stage{margin-top:5px}
+  .wd-word{font-size:1.4rem}
+  .wd-full{font-size:1.2rem}
+  .wd-ex{font-size:.92rem}
+  .wd-btn{padding:4px 12px}
+}
+@media(max-width:680px){
+  .wotd{padding:10px 10px 12px}
+  .wd-word{font-size:1.3rem}
+  .wd-full{font-size:1.15rem}
+  .wd-face{padding:0 30px;gap:6px 10px}
+  .wd-btn{min-width:46px;padding:4px 10px;font-size:.9rem}
+  .wd-ex{font-size:.88rem}
+  .wd-more{font-size:.74rem}
+}
+@media(orientation:landscape) and (max-height:520px){
+  .wotd{padding:6px 14px 8px}
+  .wd-stage{margin-top:4px}
+  .wd-word{font-size:1.15rem}
+  .wd-full{font-size:1.05rem}
+  .wd-face{gap:2px 10px}
+  .wd-btn{padding:3px 10px;font-size:.85rem}
+  .wd-say{width:26px;height:26px}
+  .wd-ex{flex-basis:auto;font-size:.82rem}
+  .wd-more{flex-basis:auto;font-size:.72rem}
+}
+
+/* tant que le mot du jour est fermé, la pastille « respire » de temps en temps pour montrer qu'on peut la toucher :
+   léger gonflement et reflet qui la traverse, toutes les 7 secondes environ */
+.wd-title{position:relative;overflow:hidden}
+.wotd.closed .wd-title{animation:wdHint 7s ease-in-out 2.5s infinite}
+.wotd.closed .wd-title::after{
+  content:"";
+  position:absolute;
+  top:0;bottom:0;left:-40%;
+  width:40%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);
+  transform:translateX(0);
+  animation:wdShine 7s ease-in-out 2.5s infinite;
+  pointer-events:none;
+}
+@keyframes wdHint{
+  0%,84%,100%{transform:scale(1)}
+  89%{transform:scale(1.04)}
+  94%{transform:scale(1)}
+}
+@keyframes wdShine{
+  0%,82%{transform:translateX(0);opacity:0}
+  84%{opacity:1}
+  96%{transform:translateX(360%);opacity:1}
+  100%{transform:translateX(360%);opacity:0}
+}
+@media(prefers-color-scheme:dark){
+  .wotd.closed .wd-title::after{background:linear-gradient(100deg,transparent,rgba(255,255,255,.14),transparent)}
+}
+
+/* essai : mot du jour sans case (ni fond, ni contour, ni ombre) */
+.wotd{
+  background:none !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+  -webkit-backdrop-filter:none !important;
+          backdrop-filter:none !important;
+}
+.wotd::before{display:none !important}
+
+/* pendant que les cases glissent : verre sans flou (identique à l'œil sur le fond uni) et calques préparés */
+html.moving .card{-webkit-backdrop-filter:none !important;backdrop-filter:none !important;will-change:transform}
+html.moving header,html.moving .wotd,html.moving .divider{will-change:transform}
+
+
+  html.calme *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+
+/* ===== bouton Animationen, centré au-dessus de « Herr Martin » ===== */
+footer{padding-bottom:calc(5px + env(safe-area-inset-bottom) * .75)!important}
+.animpied{display:flex;width:max-content;margin:0 auto 7px;pointer-events:auto;
+  align-items:center;gap:7px;padding:4px 5px 4px 11px;border-radius:999px;cursor:pointer;
+  font:700 12px/1 var(--sans);color:var(--muted);
+  background:linear-gradient(160deg,rgba(255,255,255,.78),rgba(255,255,255,.55));border:1.5px solid rgba(255,255,255,.6);
+  -webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.9),0 4px 14px -6px rgba(28,36,51,.18);
+  -webkit-tap-highlight-color:transparent;transition:transform .12s ease,color .3s ease}
+.animpied:active{transform:scale(.96)}
+.animpied:focus{outline:none}.animpied:focus-visible{outline:2px solid var(--navy);outline-offset:3px}
+.animpied .sw{position:relative;width:30px;height:18px;border-radius:99px;background:#9aa3b2;transition:background-color .3s ease;flex:none}
+.animpied .sw::before{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;
+  box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .25s ease}
+.animpied[aria-checked=true]{color:var(--navy)}
+.animpied[aria-checked=true] .sw{background:#2447a8}
+.animpied[aria-checked=true] .sw::before{left:14px}
+@media(prefers-color-scheme:dark){
+  .animpied{background:linear-gradient(160deg,rgba(40,46,60,.78),rgba(27,31,41,.6));border-color:rgba(255,255,255,.1);
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.08),0 4px 14px -6px rgba(0,0,0,.5)}
+  .animpied .sw{background:#4a5263}
+  .animpied[aria-checked=true] .sw{background:#6f8fe8}
+}
+@media (max-width:380px){.animpied{font-size:11px;padding:3px 4px 3px 9px;margin-bottom:5px}.animpied .sw{width:26px;height:16px}.animpied .sw::before{width:12px;height:12px}.animpied[aria-checked=true] .sw::before{left:12px}}
+/* ===== easter eggs de l'accueil ===== */
+footer :is(.hm-nom,.hm-claudius){pointer-events:auto;cursor:default;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+/* texte seul, sans case ni halo ; placé là où il ne chevauche aucune case */
+.hmbulle{position:fixed;z-index:300;transform:translateX(-50%);width:max-content;max-width:min(460px,92vw);text-align:center;pointer-events:none;
+  padding:0 12px;color:var(--navy)}
+.hmbulle.cote{transform:none;text-align:right;padding:0}
+.hmbulle b{display:block;font:700 16px/1.3 var(--sans)}
+.hmbulle i{display:block;font:italic 400 13px/1.3 var(--sans);opacity:.75;margin-top:3px}
+.hmbulle .tl{display:inline-block;white-space:pre}
+/* ===== Animationen : non ===== */
+html.calme *,html.calme *::before,html.calme *::after{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;
+  transition-duration:1ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+/* plus de fumée, de titre coloré ni de confettis */
+html.calme .smoke,html.calme :is(.hmconf,.hmflag){display:none!important}
+html.calme h1 .fill{visibility:hidden!important}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <h1>Deutsch mit Herrn Martin</h1>
+    <p class="subtitle">Ton espace d’apprentissage de l’allemand</p>
+    <p class="intro">Choisis un atelier pour réviser la grammaire, progresser à l’oral et développer ton expression écrite en allemand.</p>
+  </header>
+
+  <section class="wotd closed" tabindex="0" role="button" aria-expanded="false" aria-labelledby="wd-title">
+    <p class="wd-title-row"><span class="wd-title" id="wd-title">Das Wort des Tages</span></p>
+    <div class="wd-stage">
+      <button class="wd-arrow wd-prev" type="button" aria-label="Mot précédent">‹</button>
+      <div class="wd-flip">
+        <!-- recto : le mot s'écrit, on devine l'article, on peut l'écouter -->
+        <div class="wd-face wd-front">
+          <span class="wd-word"><span class="wd-art"></span><span class="wd-ink"></span><i class="wd-nib" aria-hidden="true"></i></span>
+          <button class="wd-say" type="button" aria-label="Écouter le mot">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3l4.5-4v13L7 14.5H4Z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+          </button>
+          <span class="wd-choices" role="group" aria-label="Choisis l'article">
+            <button class="wd-btn" type="button" data-art="der">der</button>
+            <button class="wd-btn" type="button" data-art="die">die</button>
+            <button class="wd-btn" type="button" data-art="das">das</button>
+          </span>
+        </div>
+        <!-- verso : traduction, exemple, lien Duden -->
+        <div class="wd-face wd-back" aria-hidden="true">
+          <span class="wd-head"><span class="wd-full"></span>
+            <button class="wd-say wd-say-back" type="button" aria-label="Écouter le mot et l'exemple">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3l4.5-4v13L7 14.5H4Z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+            </button>
+          </span>
+          <span class="wd-fr"></span>
+          <span class="wd-ex"></span>
+          <a class="wd-more" href="https://www.duden.de/wort-des-tages" target="_blank" rel="noopener">Pour les curieux : le mot du jour du Duden →</a>
+        </div>
+      </div>
+      <button class="wd-arrow wd-next" type="button" aria-label="Mot suivant">›</button>
+    </div>
+  </section>
+
+  <main>
+    <nav class="grid grid-main" aria-label="Ateliers principaux">
+      <a class="card lesen" href="lesen">
+        <span class="badge">Neu</span>
+        <span class="icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5Z"/><path d="M12 6v13.5"/></svg>
+        </span>
+        <h2>Lesen und Verstehen</h2>
+        <p>Entraîne-toi à comprendre des documents authentiques en allemand, du niveau A2 au B2.</p>
+        <span class="go"><span class="go-txt">LIRE ET COMPRENDRE</span>&nbsp;<span class="arrow">→</span></span>
+      </a>
+
+      <a class="card schreib" href="schreiben">
+        <span class="icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/><path d="M14.5 5.5l3 3"/><path d="M13 21h8"/></svg>
+        </span>
+        <h2>Schreibwerkstatt</h2>
+        <p>Améliore tes textes, enrichis ton vocabulaire et structure tes idées en allemand.</p>
+        <span class="go"><span class="go-txt">OUVRIR L’ATELIER</span>&nbsp;<span class="arrow">→</span></span>
+      </a>
+
+      <a class="card sprache" href="aussprache">
+        <span class="icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3l4.5-4v13L7 14.5H4Z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+        </span>
+        <h2>Aussprache</h2>
+        <p>Travaille les sons, l'accentuation et le rythme pour gagner en aisance à l'oral.</p>
+        <span class="go"><span class="go-txt">S’ENTRAÎNER</span>&nbsp;<span class="arrow">→</span></span>
+      </a>
+    </nav>
+
+    <hr class="divider">
+    <nav class="grid grid-extra" aria-label="Révisions et jeux">
+      <a class="card small quest" href="quest">
+        <span class="knight-path" aria-hidden="true"><span class="knight"><svg viewBox="0 0 20 24" fill="currentColor"><path d="M10 1.5c2.6-.6 4.6.4 5.2 2-1.6-.6-3.2-.6-4.4.2Z" fill="#d10f0f"/><rect x="7" y="3" width="6" height="6" rx="2.5"/><rect x="10" y="5.2" width="3.4" height="1" rx=".5" fill="#ffffff" opacity=".7"/><rect x="7" y="9" width="6" height="8" rx="1.5"/><path d="M5 10h3.5v4.5c0 1.4-.8 2.5-1.75 3-.95-.5-1.75-1.6-1.75-3Z" opacity=".85"/><path d="M12.5 11.5 19.5 4" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><rect class="leg1" x="8" y="16" width="2" height="6" rx="1"/><rect class="leg2" x="10.2" y="16" width="2" height="6" rx="1"/></svg></span><span class="trees"></span></span>
+        <svg class="forest" viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true" fill="currentColor"><path d="M0 46V34l10-16 10 16 8-22 10 22 9-14 9 14 10-26 10 26 8-12 8 12 10-20 10 20 9-16 9 16 10-24 10 24 8-14 8 14 10-18 10 18 9-22 9 22 10-12 10 12 8-20 8 20 10-26 10 26 9-14 9 14 10-18 10 18 8-22 8 22 10-12 10 12 9-20 9 20 10-16 10 16 8-24 8 24 10-14 10 14V46Z"/></svg>
+        <span class="icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V8h3V5h2v3h4V5h2v3h3v13Z"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/><path d="M3 21h18"/></svg>
+        </span>
+        <h2>Schwarzwald Quest</h2>
+        <p>Pars à l’aventure en quête des 4 cas et des contes et légendes allemands !</p>
+        <span class="go"><span class="go-txt">PARTIR À L’AVENTURE</span>&nbsp;<span class="arrow">→</span></span>
+      </a>
+
+      <a class="card small verben" href="starkeverben">
+        <span class="icon icon-text" aria-hidden="true"><span><b class="v">i</b>·<b class="v">a</b>·<b class="v">u</b></span></span>
+        <h2>Starke Verben</h2>
+        <p>Les verbes forts allemands : mémorise leurs formes et entraîne-toi à les conjuguer.</p>
+        <span class="go"><span class="go-txt">COMMENCER</span>&nbsp;<span class="arrow">→</span></span>
+      </a>
+    </nav>
+  </main>
+
+  <footer><button class="animbtn animpied" id="animBtn" role="switch" aria-checked="true" translate="no"><span>Animationen</span><i class="sw" aria-hidden="true"></i></button><span class="hm-nom">Herr Martin</span> · Mit Hilfe seines Freundes <span class="hm-claudius">Claudius</span></footer>
+</div>
+
+<script>
+// Mot du jour : un mot différent chaque jour, choisi dans cette liste (à compléter librement)
+// 109 mots, tirés des axes des programmes d'allemand du lycée (représentation de soi, générations,
+// passé dans le présent, défis et transitions, créer et recréer, pays germanophones et Europe…) et du quotidien.
+// Avec plus de 102 mots, un même mot revient au plus 3 fois sur 10 mois. Les thèmes sont alternés d'un jour à l'autre.
+const WORDS = [
+  ["die","Persönlichkeit","la personnalité","Jeder Mensch hat seine eigene Persönlichkeit."],
+  ["der","Enkel","le petit-fils","Die Oma backt einen Kuchen für ihren Enkel."],
+  ["die","Mauer","le mur","Die Berliner Mauer fiel 1989."],
+  ["der","Klimawandel","le changement climatique","Der Klimawandel betrifft uns alle."],
+  ["der","Bundestag","le Bundestag (Parlement allemand)","Der Bundestag ist das Parlament Deutschlands."],
+  ["das","Märchen","le conte","Die Brüder Grimm haben viele Märchen gesammelt."],
+  ["das","Praktikum","le stage","Im Sommer mache ich ein Praktikum in einer Firma."],
+  ["die","Grenze","la frontière","Die Grenze zwischen Frankreich und Deutschland ist offen."],
+  ["der","Verein","le club, l'association","Ich spiele Handball in einem Verein."],
+  ["die","Gemütlichkeit","le confort chaleureux, la convivialité","Im Winter mag ich die Gemütlichkeit zu Hause."],
+  ["das","Vorurteil","le préjugé","Wir müssen gegen Vorurteile kämpfen."],
+  ["die","Kindheit","l'enfance","Mein Opa erzählt gern von seiner Kindheit."],
+  ["die","Wende","le tournant (la fin de la RDA)","Nach der Wende hat sich in Ostdeutschland vieles verändert."],
+  ["die","Nachhaltigkeit","la durabilité","Nachhaltigkeit ist heute ein wichtiges Thema."],
+  ["die","Wahl","l'élection","Bei der Wahl darf man ab 18 Jahren abstimmen."],
+  ["die","Sage","la légende","Die Sage der Loreley spielt am Rhein."],
+  ["der","Beruf","le métier","Welchen Beruf möchtest du später haben?"],
+  ["der","Austausch","l'échange scolaire","Im Frühling machen wir einen Austausch mit einer Schule in Köln."],
+  ["das","Spiel","le match, le jeu","Das Spiel endet unentschieden."],
+  ["das","Fernweh","l'envie de voyager loin","Im Herbst habe ich immer Fernweh."],
+  ["das","Vertrauen","la confiance","Vertrauen ist die Basis jeder Freundschaft."],
+  ["die","Erziehung","l'éducation (par les parents)","Die Eltern sind für die Erziehung ihrer Kinder verantwortlich."],
+  ["die","Erinnerung","le souvenir","Ich habe schöne Erinnerungen an die Sommerferien."],
+  ["der","Müll","les déchets","In Deutschland trennt man den Müll sehr genau."],
+  ["die","Demokratie","la démocratie","Deutschland ist eine parlamentarische Demokratie."],
+  ["der","Drache","le dragon","In der Nibelungensage kämpft Siegfried gegen einen Drachen."],
+  ["die","Ausbildung","la formation professionnelle","Nach der Schule macht sie eine Ausbildung als Köchin."],
+  ["die","Partnerstadt","la ville jumelée","Unsere Partnerstadt liegt in Bayern."],
+  ["die","Nachbarschaft","le voisinage","In unserer Nachbarschaft helfen sich alle."],
+  ["die","Vorfreude","la joie d'attendre quelque chose","Die Vorfreude auf die Ferien ist groß."],
+  ["der","Gruppenzwang","la pression du groupe","Viele Jugendliche leiden unter Gruppenzwang."],
+  ["die","Jugend","la jeunesse","In seiner Jugend hat mein Vater viel Fußball gespielt."],
+  ["das","Denkmal","le monument commémoratif","In Berlin gibt es viele Denkmäler."],
+  ["die","Energiewende","la transition énergétique","Die Energiewende ist ein großes Projekt in Deutschland."],
+  ["die","Meinung","l'opinion","Jeder hat das Recht, seine Meinung zu sagen."],
+  ["die","Hexe","la sorcière","Im Märchen wohnt die Hexe in einem Haus aus Lebkuchen."],
+  ["das","Zeugnis","le bulletin scolaire","Am Ende des Schuljahres bekommen wir unser Zeugnis."],
+  ["die","Brezel","le bretzel","Zum Frühstück esse ich eine Brezel mit Butter."],
+  ["die","Fußgängerzone","la zone piétonne","In der Fußgängerzone gibt es viele Geschäfte."],
+  ["der","Feierabend","la fin de la journée de travail","Nach dem Feierabend gehe ich joggen."],
+  ["die","Toleranz","la tolérance","In einer Demokratie ist Toleranz sehr wichtig."],
+  ["das","Altersheim","la maison de retraite","Meine Urgroßmutter lebt in einem Altersheim."],
+  ["der","Mauerfall","la chute du Mur","Der Mauerfall war ein historischer Moment."],
+  ["das","Fahrrad","le vélo","Ich fahre jeden Tag mit dem Fahrrad zur Schule."],
+  ["der","Bürger","le citoyen","Viele Bürger engagieren sich für ihre Stadt."],
+  ["das","Gemälde","le tableau","Im Museum hängt ein berühmtes Gemälde."],
+  ["der","Stundenplan","l'emploi du temps","Laut Stundenplan haben wir am Montag zwei Stunden Deutsch."],
+  ["das","Rathaus","la mairie","Der Bürgermeister arbeitet im Rathaus."],
+  ["das","Handy","le portable","Im Unterricht bleibt das Handy in der Tasche."],
+  ["das","Brötchen","le petit pain","Zum Frühstück esse ich ein Brötchen mit Marmelade."],
+  ["die","Clique","la bande d'amis","Am Wochenende treffe ich mich mit meiner Clique."],
+  ["die","WG","la colocation","Mein Bruder wohnt in einer WG in Berlin."],
+  ["die","Geschichte","l'histoire","Ich interessiere mich für die deutsche Geschichte."],
+  ["die","Erfindung","l'invention","Der Buchdruck war eine wichtige Erfindung."],
+  ["die","Ausstellung","l'exposition","Wir besuchen eine Ausstellung über das Bauhaus."],
+  ["die","Pause","la pause, la récréation","In der Pause esse ich ein Brötchen."],
+  ["der","Bahnhof","la gare","Der Zug fährt um acht Uhr vom Bahnhof ab."],
+  ["die","Nachricht","le message, la nouvelle","Ich schicke dir gleich eine Nachricht."],
+  ["der","Ohrwurm","la chanson qu'on a dans la tête","Dieses Lied ist ein echter Ohrwurm!"],
+  ["die","Vielfalt","la diversité","Die Vielfalt der Kulturen macht eine Stadt reich."],
+  ["der","Streit","la dispute","Nach dem Streit haben sie sich versöhnt."],
+  ["die","Freiheit","la liberté","Die Menschen in der DDR wollten mehr Freiheit."],
+  ["der","Fortschritt","le progrès","Der technische Fortschritt verändert unser Leben."],
+  ["das","Theaterstück","la pièce de théâtre","Unsere Klasse spielt ein Theaterstück auf Deutsch."],
+  ["der","Bildschirm","l'écran","Wir verbringen zu viel Zeit vor dem Bildschirm."],
+  ["die","Heimat","le pays natal, le chez-soi","Meine Heimat ist ein kleines Dorf in den Bergen."],
+  ["die","Herkunft","l'origine","Die Schüler in meiner Klasse sind unterschiedlicher Herkunft."],
+  ["der","Frieden","la paix","Seit vielen Jahren lebt Europa in Frieden."],
+  ["die","Lösung","la solution","Gemeinsam finden wir eine Lösung."],
+  ["der","Roman","le roman","Ich lese gerade einen spannenden Roman."],
+  ["die","Werbung","la publicité","Die Werbung im Fernsehen nervt mich."],
+  ["der","Schneemann","le bonhomme de neige","Die Kinder bauen einen Schneemann im Garten."],
+  ["die","Diktatur","la dictature","In einer Diktatur gibt es keine freien Wahlen."],
+  ["der","Klimaschutz","la protection du climat","Für den Klimaschutz fahren viele Leute Rad."],
+  ["die","Bühne","la scène","Die Schauspieler stehen schon auf der Bühne."],
+  ["die","Sendung","l'émission","Heute Abend sehen wir eine Sendung über Berlin."],
+  ["die","Ausrede","l'excuse, le prétexte","Das ist doch nur eine Ausrede!"],
+  ["das","Lied","la chanson","Wir singen ein Lied auf Deutsch."],
+  ["der","Zufall","le hasard","Was für ein Zufall, dich hier zu treffen!"],
+  ["die","Erfahrung","l'expérience","Das Praktikum war eine tolle Erfahrung."],
+  ["der","Treffpunkt","le point de rendez-vous","Unser Treffpunkt ist vor dem Bahnhof."],
+  ["die","Umwelt","l'environnement","Wir müssen die Umwelt schützen."],
+  ["das","Lieblingsessen","le plat préféré","Mein Lieblingsessen ist Pizza."],
+  ["die","Neugier","la curiosité","Aus Neugier habe ich das Buch gelesen."],
+  ["der","Weihnachtsmarkt","le marché de Noël","Auf dem Weihnachtsmarkt trinken wir Kinderpunsch."],
+  ["die","Mannschaft","l'équipe","Unsere Mannschaft hat das Spiel gewonnen."],
+  ["der","Kühlschrank","le réfrigérateur","Die Milch steht im Kühlschrank."],
+  ["die","Geduld","la patience","Beim Lernen braucht man Geduld."],
+  ["das","Abenteuer","l'aventure","Die Reise war ein großes Abenteuer."],
+  ["der","Wortschatz","le vocabulaire","Durch Lesen wird dein Wortschatz größer."],
+  ["die","Zukunft","l'avenir","In Zukunft möchte ich in Berlin studieren."],
+  ["der","Schmetterling","le papillon","Im Garten fliegt ein bunter Schmetterling."],
+  ["die","Freundschaft","l'amitié","Unsere Freundschaft ist mir sehr wichtig."],
+  ["das","Taschengeld","l'argent de poche","Von meinem Taschengeld kaufe ich Bücher."],
+  ["der","Stau","l'embouteillage","Wir standen eine Stunde im Stau."],
+  ["die","Sehenswürdigkeit","le monument, la curiosité touristique","Das Brandenburger Tor ist eine berühmte Sehenswürdigkeit."],
+  ["der","Regenschirm","le parapluie","Vergiss deinen Regenschirm nicht!"],
+  ["die","Mehrsprachigkeit","le plurilinguisme","Mehrsprachigkeit ist ein großer Vorteil."],
+  ["das","Gleichgewicht","l'équilibre","Man braucht ein gutes Gleichgewicht zwischen Arbeit und Freizeit."],
+  ["der","Ausflug","l'excursion, la sortie","Morgen machen wir einen Ausflug in den Schwarzwald."],
+  ["die","Stimmung","l'ambiance, l'humeur","Auf der Party war die Stimmung super."],
+  ["der","Handschuh","le gant","Im Winter trage ich Handschuhe."],
+  ["die","Pünktlichkeit","la ponctualité","In Deutschland ist Pünktlichkeit wichtig."],
+  ["das","Lächeln","le sourire","Ein Lächeln kostet nichts."],
+  ["der","Traum","le rêve","Mein Traum ist eine Reise nach Wien."],
+  ["die","Hausaufgabe","le devoir à la maison","Hast du deine Hausaufgaben schon gemacht?"],
+  ["der","Wald","la forêt","Am Wochenende gehen wir im Wald spazieren."],
+  ["die","Ruhe","le calme","In der Bibliothek braucht man Ruhe."],
+  ["das","Glück","la chance, le bonheur","Viel Glück bei der Prüfung!"]
+];
+// Mot du jour : la case ne montre d'abord que son titre.
+// Au toucher : le mot s'écrit à la plume -> on devine l'article (der / die / das) et on peut l'écouter
+// -> les flèches apparaissent (jours précédents) -> la carte se retourne : traduction, exemple, lien Duden.
+(function(){
+  const box = document.querySelector(".wotd");
+  if (!box) return;
+  const $ = sel => box.querySelector(sel);
+  const calm = () => document.documentElement.classList.contains("calme");
+  const title = $(".wd-title"), stage = $(".wd-stage"), art = $(".wd-art"), ink = $(".wd-ink"), nib = $(".wd-nib");
+  const choices = $(".wd-choices"), btns = [...box.querySelectorAll(".wd-btn")];
+  const prev = $(".wd-prev"), next = $(".wd-next");
+  const d0 = new Date();
+  const today = Math.floor(Date.UTC(d0.getFullYear(), d0.getMonth(), d0.getDate()) / 86400000);
+  let offset = 0, answered = false, cur = null, writing = 0;
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  function titleFor(off){
+    if (off === 0) return "Das Wort des Tages";
+    if (off === -1) return "Das Wort von gestern";
+    if (off === -2) return "Das Wort von vorgestern";
+    const d = new Date((today + off) * 86400000);
+    return "Das Wort vom " + String(d.getUTCDate()).padStart(2, "0") + "." + String(d.getUTCMonth() + 1).padStart(2, "0") + ".";
+  }
+  // ce que l'élève a déjà vu / répondu pour chaque jour (on ne rejoue pas l'écriture d'un mot déjà écrit)
+  const seen = {};
+  const memo = off => seen[off] || (seen[off] = {written:false, choice:null});
+  let flipTimer = null;
+
+  // recto : le mot (caché tant qu'il n'est pas écrit) et les boutons, dans l'état déjà atteint pour ce jour
+  function fillFront(){
+    const idx = ((today + offset) % WORDS.length + WORDS.length) % WORDS.length;
+    cur = WORDS[idx];
+    const m = memo(offset);
+    const front = $(".wd-front");
+    front.classList.add("instant");
+    front.classList.toggle("written", m.written);
+    art.classList.add("instant");
+    art.textContent = cur[0] + " ";
+    art.classList.remove("show"); art.style.maxWidth = "0px";
+    ink.textContent = cur[1];
+    ink.style.clipPath = m.written ? "none" : "inset(0 100% 0 0)";
+    nib.style.transition = "none"; nib.style.opacity = 0;
+    btns.forEach(x => { x.classList.remove("ok", "ko", "dim"); x.disabled = false; });
+    choices.classList.toggle("show", m.written);
+    answered = !!m.choice;
+    if (m.choice){
+      btns.forEach(x => {
+        x.disabled = true;
+        if (x.dataset.art === cur[0]) x.classList.add("ok");
+        else if (x.dataset.art === m.choice) x.classList.add("ko");
+        else x.classList.add("dim");
+      });
+      art.style.maxWidth = art.scrollWidth + "px"; art.classList.add("show");
+    }
+    void art.offsetWidth;
+    art.classList.remove("instant");
+    front.classList.remove("instant");
+    next.disabled = offset >= 0;
+    prev.disabled = offset <= -30;
+  }
+  // verso et titre
+  // titre : l'ancien se disperse en poussière, le nouveau se dépose lettre par lettre
+  let titleTarget = title.textContent;
+  function letters(text){
+    title.textContent = "";
+    return [...text].map(function(ch){
+      const sp = document.createElement("span");
+      sp.className = "tl";
+      sp.textContent = ch;
+      title.appendChild(sp);
+      return sp;
+    });
+  }
+  function setTitle(text){
+    if (titleTarget === text) return;
+    titleTarget = text;
+    if (calm() || box.classList.contains("closed") || !title.animate){ title.textContent = text; return; }
+    clearTimeout(setTitle.t);
+    const oldW = title.getBoundingClientRect().width;
+    const old = title.querySelectorAll(".tl").length ? [...title.querySelectorAll(".tl")] : letters(title.textContent);
+    old.forEach(sp => sp.animate([
+      {opacity:1, filter:"blur(0)", transform:"translate(0,0)"},
+      {opacity:0, filter:"blur(3px)", transform:`translate(${rand(-7, 7).toFixed(1)}px,${rand(-9, -2).toFixed(1)}px) scale(.7)`}
+    ], {duration:240, delay:rand(0, 90), easing:"ease-in", fill:"forwards"}));
+    setTitle.t = setTimeout(function(){
+      // la pastille s'ajuste en douceur à la longueur du nouveau titre
+      title.style.width = oldW + "px";
+      const fresh = letters(text);
+      title.style.width = "auto";
+      const newW = title.getBoundingClientRect().width;
+      title.style.width = oldW + "px";
+      void title.offsetWidth;
+      title.style.transition = "width .45s ease, transform .6s cubic-bezier(.3,.1,.2,1)";
+      title.style.width = newW + "px";
+      fresh.forEach(sp => sp.animate([
+        {opacity:0, filter:"blur(4px)", transform:`translate(${rand(-8, 8).toFixed(1)}px,${rand(3, 10).toFixed(1)}px) scale(.6)`},
+        {opacity:1, filter:"blur(0)", transform:"translate(0,0) scale(1)"}
+      ], {duration:520, delay:rand(0, 260), easing:"cubic-bezier(.2,.7,.3,1)", fill:"backwards"}));
+      setTimeout(function(){ title.style.width = ""; title.style.transition = ""; }, 820);
+    }, 250);
+  }
+  function fillBack(){
+    setTitle(titleFor(offset));
+    $(".wd-full").innerHTML = '<span class="a"></span>';
+    $(".wd-full .a").textContent = cur[0] + " ";
+    $(".wd-full").appendChild(document.createTextNode(cur[1]));
+    $(".wd-fr").textContent = cur[2];
+    $(".wd-ex").textContent = "« " + cur[3] + " »";   // guillemets insécables : jamais seuls en bout de ligne
+  }
+  function fill(){ fillFront(); fillBack(); }
+
+  // le mot s'écrit à la plume, lettre par lettre ; la plume suit le tracé de chaque lettre
+  function write(){
+    const run = ++writing;
+    box.classList.add("busy");
+    if (calm()){ ink.style.clipPath = "none"; choices.classList.add("show"); $(".wd-front").classList.add("written"); memo(offset).written = true; box.classList.remove("busy"); return; }
+    const word = cur[1], tn = ink.firstChild;
+    const wr = $(".wd-word").getBoundingClientRect(), ir = ink.getBoundingClientRect();
+    const z = wr.width / $(".wd-word").offsetWidth || 1;
+    const chars = [];
+    for (let i = 0; i < word.length; i++){
+      const r = document.createRange(); r.setStart(tn, i); r.setEnd(tn, i + 1);
+      const b = r.getBoundingClientRect();
+      const ch = word[i];
+      chars.push({a0:(b.left - ir.left) / z, a1:(b.right - ir.left) / z, loops:"mwMW".includes(ch) ? 2 : 1,
+                  top:("bdfhklt".includes(ch) || ch === ch.toUpperCase()) ? .62 : .4});
+    }
+    const W = ink.offsetWidth, H = ink.offsetHeight, x0 = (ir.left - wr.left) / z, base = H * .78;
+    const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    const dur = 230 * word.length + 300;
+    let t0 = null;
+    ink.style.clipPath = "inset(0 100% 0 0)";
+    // la plume est d'abord placée au début du mot, puis apparaît (pas de point parasite ailleurs)
+    nib.style.transition = "none";
+    nib.style.left = x0 + "px";
+    nib.style.top = (base - H * .05) + "px";
+    void nib.offsetWidth;
+    nib.style.transition = "";
+    nib.style.opacity = 1;
+    requestAnimationFrame(function step(now){
+      if (run !== writing) return;
+      if (t0 === null) t0 = now;
+      const k = ease(Math.min(1, (now - t0) / dur)), px = W * k;
+      ink.style.clipPath = `inset(-20% ${(100 - k * 100).toFixed(2)}% -20% 0)`;
+      const c = chars.find(c => px >= c.a0 && px <= c.a1) || chars[chars.length - 1];
+      const p = (px - c.a0) / Math.max(1, c.a1 - c.a0);
+      nib.style.left = (x0 + px) + "px";
+      nib.style.top = (base - H * (.05 + c.top * Math.abs(Math.sin(p * Math.PI * c.loops)))) + "px";
+      if (k < 1) requestAnimationFrame(step);
+      else {
+        nib.style.opacity = 0; ink.style.clipPath = "none";
+        memo(offset).written = true;
+        box.classList.remove("busy");                   // les flèches redeviennent actives                    // ce mot ne sera plus réécrit
+        setTimeout(function(){
+          if (run !== writing) return;
+          choices.classList.add("show");
+          $(".wd-front").classList.add("written");      // le haut-parleur apparaît avec les boutons
+        }, 150);
+      }
+    });
+  }
+  // voix allemande de l'appareil
+  function speak(text){
+    if (!("speechSynthesis" in window)) return;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "de-DE"; u.rate = .9;
+    const v = speechSynthesis.getVoices().find(v => /^de(-|_|$)/i.test(v.lang));
+    if (v) u.voice = v;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }
+  if (!("speechSynthesis" in window)) box.querySelectorAll(".wd-say").forEach(b => b.style.display = "none");
+
+  // Changement de taille en douceur : on note la position des blocs, on applique le changement,
+  // la page recalcule sa mise en page, puis chaque bloc glisse de son ancienne place vers la nouvelle
+  // et la case s'agrandit ou se réduit progressivement.
+  const shellEl = document.querySelector(".shell");
+  // chaque élément est suivi individuellement (et pas seulement le bloc des ateliers) :
+  // quand les espacements entre les cases changent, chaque case glisse elle-même, sans à-coup
+  const blocks = [document.querySelector("header"), box, ...document.querySelectorAll("main .card, main .divider")].filter(Boolean);
+  function smooth(change){
+    const zoom = () => parseFloat(shellEl.style.zoom) || 1;
+    const z0 = zoom();
+    const top0 = blocks.map(el => el.getBoundingClientRect().top);
+    const h0 = box.offsetHeight;
+    change();
+    window.dispatchEvent(new Event("relayout"));        // la page recale espacements et centrage (sans toucher aux décors)
+    const h1 = box.offsetHeight;
+    if (calm() || !box.animate || Math.abs(h1 - h0) < 1 || Math.abs(zoom() - z0) > .01) return;
+    const z = zoom();
+    // Fluidité : la nouvelle mise en page est appliquée d'un coup, puis chaque bloc part de son ancienne place
+    // et glisse vers la nouvelle uniquement par « transform » (calculé par la carte graphique, sans recalcul
+    // de mise en page à chaque image). Le flou du verre est suspendu pendant le glissement (coûteux à redessiner).
+    const opts = {duration:480, easing:"cubic-bezier(.3,.1,.2,1)"};
+    document.documentElement.classList.add("moving");
+    clearTimeout(smooth.t);
+    smooth.t = setTimeout(() => document.documentElement.classList.remove("moving"), opts.duration + 60);
+    blocks.forEach(function(el, i){
+      const dy = (top0[i] - el.getBoundingClientRect().top) / z;
+      if (Math.abs(dy) > .5) el.animate([{transform:`translateY(${dy}px)`}, {transform:"translateY(0)"}], Object.assign({composite:"add"}, opts));
+    });
+  }
+  function measure(){}
+  // hauteur de la case ouverte avec le mot le plus encombrant (sert seulement au calcul du zoom de la page)
+  function measureMax(){
+    const flipEl = $(".wd-flip");
+    const wasClosed = box.classList.contains("closed");
+    box.classList.remove("closed");
+    const clone = flipEl.cloneNode(true);
+    clone.style.cssText = "position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;transform:none;width:" + flipEl.offsetWidth + "px";
+    clone.querySelectorAll(".wd-face").forEach(f => { f.style.transform = "none"; });
+    stage.appendChild(clone);
+    const q = sel => clone.querySelector(sel);
+    q(".wd-art").style.maxWidth = "none";
+    q(".wd-ink").style.clipPath = "none";
+    let maxFace = 0;
+    WORDS.forEach(function(w){
+      q(".wd-art").textContent = w[0] + "\u00a0";
+      q(".wd-ink").textContent = w[1];
+      q(".wd-full").textContent = w[0] + " " + w[1];
+      q(".wd-fr").textContent = w[2];
+      q(".wd-ex").textContent = "«\u00a0" + w[3] + "\u00a0»";
+      maxFace = Math.max(maxFace, q(".wd-front").offsetHeight, q(".wd-back").offsetHeight);
+    });
+    clone.remove();
+    box.dataset.maxh = Math.ceil(box.offsetHeight - flipEl.offsetHeight + maxFace);
+    box.classList.toggle("closed", wasClosed);
+  }
+  function relayout(){ window.dispatchEvent(new Event("relayout")); }
+
+  function open(){
+    smooth(() => box.classList.remove("closed"));       // la case s'agrandit doucement
+    if (!calm() && stage.animate) stage.animate([{opacity:0}, {opacity:0, offset:.35}, {opacity:1}], {duration:650, easing:"ease"});
+    box.setAttribute("aria-expanded", "true");
+    // l'écriture commence quand le titre est remonté et que le recto est apparu
+    if (!memo(offset).written) setTimeout(write, calm() ? 0 : 750);
+  }
+  function flip(to){
+    const f = to == null ? !box.classList.contains("flipped") : to;
+    box.classList.toggle("flipped", f);
+    $(".wd-front").setAttribute("aria-hidden", f ? "true" : "false");
+    $(".wd-back").setAttribute("aria-hidden", f ? "false" : "true");
+  }
+
+  box.addEventListener("click", function(e){
+    if (e.target.closest("button, a")) return;
+    if (box.classList.contains("closed")) open();
+    else if (answered && !box.classList.contains("flipped")){ clearTimeout(flipTimer); flip(true); }   // toucher = retourner tout de suite, jamais revenir en arrière
+  });
+  box.addEventListener("keydown", function(e){
+    if (e.target !== box || (e.key !== "Enter" && e.key !== " ")) return;
+    e.preventDefault(); box.click();
+  });
+
+  // deviner l'article
+  btns.forEach(function(b){
+    b.addEventListener("click", function(e){
+      e.stopPropagation();
+      if (answered || !cur) return;
+      answered = true;
+      memo(offset).choice = b.dataset.art;
+      const good = b.dataset.art === cur[0];
+      btns.forEach(x => {
+        x.disabled = true;
+        if (x.dataset.art === cur[0]) x.classList.add("ok");
+        else if (x === b) x.classList.add("ko");
+        else x.classList.add("dim");
+      });
+      // l'article vient se placer devant le mot
+      art.style.maxWidth = "0px";
+      requestAnimationFrame(() => { art.style.maxWidth = art.scrollWidth + "px"; art.classList.add("show"); });
+      box.classList.add("nav");                         // les flèches apparaissent
+      // la carte se retourne sur la définition, et y reste (pas de retour au choix de l'article)
+      clearTimeout(flipTimer);
+      flipTimer = setTimeout(() => flip(true), good ? 1500 : 2300);
+    });
+  });
+  // écouter : avant la réponse, le mot seul (sans trahir l'article) ; ensuite avec l'article ; au verso avec l'exemple
+  $(".wd-front .wd-say").addEventListener("click", function(e){ e.stopPropagation(); if (cur) speak(answered ? cur[0] + " " + cur[1] : cur[1]); });
+  $(".wd-say-back").addEventListener("click", function(e){ e.stopPropagation(); if (cur) speak(cur[0] + " " + cur[1] + ". " + cur[3]); });
+  $(".wd-more").addEventListener("click", e => e.stopPropagation());
+
+  // jours précédents : transitions enchaînées pour que l'écriture ne démarre qu'une fois la carte en place
+  let goToken = 0;
+  function go(delta){
+    const o = Math.max(-30, Math.min(0, offset + delta));
+    if (o === offset || box.classList.contains("busy")) return;
+    box.classList.add("busy");                          // pas de nouveau clic tant que la carte change
+    setTitle(titleFor(o));                              // le titre change en même temps que la carte
+    const done = () => { if (!memo(offset).written || !box.classList.contains("busy")) return; box.classList.remove("busy"); };
+    const token = ++goToken;
+    clearTimeout(flipTimer);
+    writing++;                                          // arrête une écriture en cours
+    nib.style.opacity = 0;
+    const front = $(".wd-front");
+    const h = stage.offsetHeight;
+    const after = function(){
+      if (!memo(offset).written) write();               // l'écriture libère les flèches à la fin
+      else done();
+    };
+    const back = $(".wd-back");
+    if (memo(o).choice){
+      // mot déjà deviné : on l'affiche directement côté définition (verso)
+      if (box.classList.contains("flipped")){
+        back.classList.add("swap");                     // le verso s'efface, change, réapparaît
+        setTimeout(function(){
+          if (token !== goToken) return;
+          offset = o; smooth(fill);
+          back.classList.remove("swap");
+          setTimeout(done, calm() ? 0 : 300);
+        }, calm() ? 0 : 280);
+      } else {
+        front.classList.add("swap");                    // le recto s'efface, puis la carte se retourne sur la définition
+        setTimeout(function(){
+          if (token !== goToken) return;
+          offset = o; smooth(fill);
+          flip(true);
+          // le recto ne réapparaît qu'une fois la carte retournée (pas de rémanence pendant la rotation)
+          setTimeout(function(){ front.classList.remove("swap"); done(); }, calm() ? 0 : 850);
+        }, calm() ? 0 : 280);
+      }
+      return;
+    }
+    if (box.classList.contains("flipped")){
+      // la carte montre le verso : on prépare le recto (caché), on retourne,
+      // on change le verso quand il est de profil, puis on écrit une fois le recto bien face à soi
+      offset = o;
+      smooth(fillFront);
+      flip(false);
+      setTimeout(() => token === goToken && smooth(fillBack), calm() ? 0 : 400);
+      setTimeout(() => token === goToken && after(), calm() ? 0 : 850);
+    } else {
+      // la carte montre le recto : il s'efface, on change le mot, il réapparaît, puis l'écriture commence
+      front.classList.add("swap");
+      setTimeout(function(){
+        if (token !== goToken) return;
+        offset = o;
+        smooth(fill);
+        front.classList.remove("swap");
+        setTimeout(() => token === goToken && after(), calm() ? 0 : 300);
+      }, calm() ? 0 : 280);
+    }
+  }
+  prev.addEventListener("click", e => { e.stopPropagation(); go(-1); });
+  next.addEventListener("click", e => { e.stopPropagation(); if (offset < 0) go(1); });
+
+  fill();
+  measureMax();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measureMax(); window.dispatchEvent(new Event("relayout")); });
+  let mw = window.innerWidth;
+  window.addEventListener("resize", function(){
+    if (Math.abs(window.innerWidth - mw) > 2){ mw = window.innerWidth; measureMax(); window.dispatchEvent(new Event("relayout")); }
+  });
+})();
+
+// Titre (easter egg) : la fumée colore les lettres touchées une par une, puis s'estompe après 4 s.
+// (ancien commentaire) la fumée naît dans une lettre, la remplit progressivement,
+// puis passe à la lettre voisine, et ainsi de suite vers la gauche et vers la droite
+(function(){
+  const h1 = document.querySelector("h1");
+  const text = h1.textContent;
+  h1.setAttribute("aria-label", text);
+  const wrap = document.createElement("span");
+  wrap.className = "title-wrap";
+  wrap.setAttribute("aria-hidden", "true");
+  const L = [];
+  for (const ch of text){
+    if (ch === " "){ wrap.appendChild(document.createTextNode(" ")); continue; }
+    const el = document.createElement("span");
+    el.className = "l";
+    el.textContent = ch;
+    const fill = document.createElement("span");
+    fill.className = "fill";
+    fill.textContent = ch;
+    el.appendChild(fill);
+    wrap.appendChild(el);
+    L.push({el, fill, k:0, rate:0, op:1, started:false, passed:false});
+  }
+  h1.textContent = "";
+  h1.appendChild(wrap);
+
+  // bandes du drapeau calées sur la hauteur réelle des lettres
+  let capY = 0, baseY = 0, em = 16;
+  function calibrate(){
+    const cs = getComputedStyle(h1);
+    em = parseFloat(cs.fontSize);
+    const lh = parseFloat(cs.lineHeight) || em * 1.05;
+    const ctx = document.createElement("canvas").getContext("2d");
+    ctx.font = cs.fontStyle + " " + cs.fontWeight + " " + em + "px " + cs.fontFamily;
+    const m = ctx.measureText(text);
+    const asc = m.fontBoundingBoxAscent || em * .95, desc = m.fontBoundingBoxDescent || em * .25;
+    const cap = m.actualBoundingBoxAscent || em * .72;
+    const pad = .3 * em, box = lh + 2 * pad;
+    baseY = pad + (lh - asc - desc) / 2 + asc;
+    capY = baseY - cap;
+    const third = (baseY - capY) / 3;
+    const b1 = (capY + third) / box * 100, b2 = (capY + 2 * third) / box * 100;
+    const k = (getComputedStyle(h1).getPropertyValue("--flag-k") || "#111111").trim();
+    const bands = `linear-gradient(to bottom,${k} 0%,${k} ${b1 - 2}%,#d10f0f ${b1 + 2}%,#d10f0f ${b2 - 2}%,#ffc400 ${b2 + 2}%,#ffc400 100%)`;
+    const img = "radial-gradient(closest-side,rgba(255,255,255,.38),rgba(255,255,255,0))," +
+                "radial-gradient(closest-side,rgba(255,255,255,.28),rgba(255,255,255,0))," +
+                "radial-gradient(closest-side,rgba(0,0,0,.22),rgba(0,0,0,0))," + bands;
+    const size = `${3.2 * em}px ${1.4 * em}px, ${4.5 * em}px ${1.2 * em}px, ${3.6 * em}px ${1.3 * em}px, 100% 100%`;
+    L.forEach(l => { l.fill.style.backgroundImage = img; l.fill.style.backgroundSize = size; });
+  }
+  calibrate();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(calibrate);
+  window.addEventListener("resize", calibrate);
+  // passage clair / sombre de l'appareil : on recalcule les couleurs du titre
+  const dark = window.matchMedia("(prefers-color-scheme: dark)");
+  if (dark.addEventListener) dark.addEventListener("change", calibrate);
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  let clock = 0, last = performance.now(), running = false;
+
+  // Easter egg : rien ne se passe tant qu'on ne touche pas le titre.
+  // La lettre touchée se remplit de fumée à partir du doigt (ou de la souris),
+  // reste colorée 4 secondes après le dernier passage, puis s'estompe lentement.
+  function touchLetter(i, ox, oy){
+    const l = L[i];
+    const now = clock;
+    l.last = now;
+    if (l.started && l.op > .6) return;          // déjà colorée : on prolonge seulement
+    const bw = l.el.offsetWidth + .4 * em, bh = l.el.offsetHeight + .6 * em;
+    if (!l.started || l.op <= 0) l.k = 0;
+    l.ox = Math.min(Math.max(ox, 0), bw);
+    l.oy = Math.min(Math.max(oy, 0), bh);
+    l.jx = rnd(-.25, .25) * em; l.jy = rnd(-.15, .15) * em;
+    l.rmax = Math.hypot(Math.max(l.ox, bw - l.ox), Math.max(l.oy, bh - l.oy)) + .6 * em;
+    l.rate = 1 / rnd(.9, 1.4);                   // remplissage progressif de la lettre
+    l.op = 1; l.started = true;
+    if (!running){ running = true; last = performance.now(); requestAnimationFrame(frame); }
+  }
+
+  // quelle lettre se trouve sous le doigt / la souris ?
+  function aim(e){
+    const p = e.touches ? e.touches[0] : e;
+    if (!p || p.clientX == null) return;
+    let best = -1, dist = Infinity, rect = null;
+    L.forEach((l, i) => {
+      const r = l.el.getBoundingClientRect();
+      const d = p.clientX < r.left ? r.left - p.clientX : p.clientX > r.right ? p.clientX - r.right : 0;
+      if (d < dist){ dist = d; best = i; rect = r; }
+    });
+    if (best < 0) return;
+    const l = L[best];
+    const z = rect.width / l.el.offsetWidth || 1;
+    if (dist > .4 * em * z) return;              // trop loin des lettres (entre deux mots par exemple)
+    touchLetter(best, (p.clientX - rect.left) / z + .2 * em, (p.clientY - rect.top) / z + .3 * em);
+  }
+  ["touchstart", "touchmove"].forEach(ev => h1.addEventListener(ev, aim, {passive:true}));
+  ["mouseenter", "mousemove", "click"].forEach(ev => h1.addEventListener(ev, aim));
+
+  function frame(now){
+    const dt = Math.min(.05, (now - last) / 1000);
+    last = now; clock += dt;
+
+    L.forEach(l => {
+      if (!l.started) return;
+      l.k = Math.min(1, l.k + l.rate * dt);
+      const idle = clock - l.last;
+      if (idle > 2) l.op = Math.max(0, 1 - ease(Math.min(1, (idle - 2) / 2.2)));   // estompement lent après 2 s
+      if (l.op <= 0){ l.started = false; l.k = 0; }
+    });
+
+    // affichage : chaque lettre reçoit directement son masque (compatible Safari)
+    const W = wrap.offsetWidth;
+    const g = [
+      [(Math.sin(clock * .23) * .5 + .5) * (W - 2 * em),     (Math.sin(clock * .31 + 1) * .5 + .5) * .5 * em + capY - .2 * em],
+      [(Math.cos(clock * .17 + 2) * .5 + .5) * (W - 3 * em), (Math.cos(clock * .27) * .5 + .5) * .5 * em + capY],
+      [(Math.sin(clock * .19 + 4) * .5 + .5) * (W - 2.5 * em),(Math.sin(clock * .29 + 3) * .5 + .5) * .5 * em + capY]
+    ];
+    L.forEach(l => {
+      const st = l.fill.style;
+      if (!l.started || l.op <= 0){ if (st.visibility !== "hidden") st.visibility = "hidden"; return; }
+      st.visibility = "visible";
+      const left = l.el.offsetLeft - .2 * em;
+      st.backgroundPosition = `${g[0][0] - left}px ${g[0][1]}px, ${g[1][0] - left}px ${g[1][1]}px, ${g[2][0] - left}px ${g[2][1]}px, 0 0`;
+      const r = ease(l.k) * l.rmax, r2 = r * .9;
+      const jx = l.ox + l.jx + Math.sin(clock * 1.3 + l.ox) * .12 * em;
+      const jy = l.oy + l.jy + Math.cos(clock * 1.1 + l.oy) * .08 * em;
+      const e1 = .55 * em, e2 = .25 * em, e3 = .6 * em;
+      const mask =
+        `radial-gradient(circle at ${l.ox}px ${l.oy}px, #000 ${Math.max(0, r - e1)}px, rgba(0,0,0,.5) ${Math.max(0, r - e2)}px, rgba(0,0,0,0) ${r}px),` +
+        `radial-gradient(circle at ${jx}px ${jy}px, #000 ${Math.max(0, r2 - e3)}px, rgba(0,0,0,0) ${r2}px)`;
+      st.webkitMaskImage = mask;
+      st.maskImage = mask;
+      st.opacity = l.op.toFixed(3);
+    });
+
+    // plus rien d'allumé : la boucle s'arrête jusqu'au prochain toucher
+    if (L.some(l => l.started)) requestAnimationFrame(frame);
+    else running = false;
+  }
+})();
+
+// Titre sur une seule ligne sur téléphone : on réduit la police juste ce qu'il faut
+(function(){
+  const h1 = document.querySelector("h1");
+  const phone = window.matchMedia("(max-width: 680px)");
+  const landscape = window.matchMedia("(orientation: landscape) and (max-height: 520px)");
+  function fit(){
+    h1.style.fontSize = "";
+    if (!phone.matches) return;
+    const room = h1.clientWidth;
+    const need = h1.scrollWidth;
+    if (need > room){
+      const size = parseFloat(getComputedStyle(h1).fontSize);
+      h1.style.fontSize = (size * room / need * 0.97) + "px";
+    }
+  }
+  // Toute la page dans l'écran : sur téléphone, on réduit légèrement l'ensemble si besoin,
+  // puis on bloque le défilement. Si l'écran est vraiment trop petit, on laisse défiler.
+  const shell = document.querySelector(".shell");
+  const root = document.documentElement;
+  function fits(){ return root.scrollHeight <= window.innerHeight + 1; }
+  function fitPage(){
+    // le zoom est choisi pour la case « mot du jour » dans son état le plus haut (ouverte, mot le plus long) :
+    // il ne change donc jamais quand on l'ouvre ou qu'on change de mot (seuls les espacements s'ajustent, en douceur)
+    const wd = document.querySelector(".wotd");
+    let restore = null;
+    if (wd && wd.dataset.maxh){
+      const closed = wd.classList.contains("closed"), mh = wd.style.minHeight;
+      wd.classList.remove("closed");
+      wd.style.minHeight = wd.dataset.maxh + "px";
+      restore = () => { wd.classList.toggle("closed", closed); wd.style.minHeight = mh; };
+    }
+    shell.style.zoom = "";
+    root.classList.remove("locked");
+    if ((phone.matches || landscape.matches) && !fits()){
+      // on cherche la plus grande réduction (entre 80 % et 100 %) qui fait tout tenir
+      shell.style.zoom = 0.8;
+      if (fits()){
+        let lo = 0.8, hi = 1;
+        for (let i = 0; i < 7; i++){
+          const mid = (lo + hi) / 2;
+          shell.style.zoom = mid;
+          if (fits()) lo = mid; else hi = mid;
+        }
+        shell.style.zoom = Math.floor(lo * 200) / 200;   // arrondi : le zoom reste stable d'un calcul à l'autre
+      }
+    }
+    if (fits()) root.classList.add("locked");
+    if (restore) restore();
+  }
+  // portrait : s'il reste de la place, on aère régulièrement (en-tête, mot du jour, cases, séparateur)
+  function spread(){
+    root.style.setProperty("--vs", "0px");
+    if (!phone.matches || !root.classList.contains("locked")) return;
+    const h1Top = document.querySelector("h1").getBoundingClientRect().top;
+    const cardsBottom = Math.max.apply(null, [...document.querySelectorAll(".card")].map(c => c.getBoundingClientRect().bottom));
+    const foot = document.querySelector("footer").getBoundingClientRect().top;
+    const free = (foot - cardsBottom) + h1Top - 2 * 14;      // place libre, en gardant 14 px en haut et en bas
+    const vs = Math.max(0, Math.min(16, free * .6 / 7));      // 7 espaces à agrandir, au plus +16 px chacun
+    root.style.setProperty("--vs", vs.toFixed(1) + "px");
+  }
+  // grand écran et paysage : même principe, avec 4 espaces (titre / mot du jour / cases / séparateur / cases du bas)
+  function spreadWide(){
+    root.classList.remove("spread-wide");
+    root.style.setProperty("--vd", "0px");
+    if (phone.matches || shell.style.zoom || !root.classList.contains("locked")) return;
+    const h1Top = document.querySelector("h1").getBoundingClientRect().top;
+    const cardsBottom = Math.max.apply(null, [...document.querySelectorAll(".card")].map(c => c.getBoundingClientRect().bottom));
+    const foot = document.querySelector("footer").getBoundingClientRect().top;
+    const edge = landscape.matches ? 10 : 24;                 // marge minimale gardée en haut et en bas
+    const free = (foot - cardsBottom) + h1Top - 2 * edge;
+    const vd = Math.max(0, Math.min(56, free * .6 / 4));
+    if (vd < 1) return;
+    root.style.setProperty("--vd", vd.toFixed(1) + "px");
+    root.classList.add("spread-wide");
+    if (!fits()){ root.classList.remove("spread-wide"); root.style.setProperty("--vd", "0px"); }   // sécurité
+  }
+  function balance(){
+    // on décale l'en-tête, le mot du jour et les cases, pas le pied de page (qui doit rester fixé en bas)
+    const parts = [...shell.querySelectorAll(":scope > header, :scope > .wotd, :scope > main")];
+    parts.forEach(el => el.style.transform = "");
+    if (!root.classList.contains("locked")) return;
+    const top = document.querySelector("h1").getBoundingClientRect().top;
+    const cardsBottom = Math.max.apply(null, [...document.querySelectorAll(".card")].map(c => c.getBoundingClientRect().bottom));
+    const foot = document.querySelector("footer").getBoundingClientRect().top;
+    const shift = ((foot - cardsBottom) - top) / 2;     // > 0 : on descend un peu, < 0 : on remonte
+    if (Math.abs(shift) > 1) parts.forEach(el => el.style.transform = "translateY(" + shift.toFixed(1) + "px)");
+  }
+  function fitAll(){
+    fit();
+    root.style.setProperty("--vs", "0px");
+    root.classList.remove("spread-wide");
+    fitPage(); spread(); spreadWide(); balance();
+  }
+  fitAll();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+  window.addEventListener("resize", fitAll);
+  window.addEventListener("relayout", fitAll);
+  window.addEventListener("orientationchange", function(){ setTimeout(fitAll, 250); });
+})();
+
+// Contour animé : il se remplit, puis se vide dans le même sens
+(function(){
+  const calm = () => document.documentElement.classList.contains("calme");
+  const mouse = window.matchMedia("(hover: hover)").matches;
+  const cards = document.querySelectorAll(".card");
+
+  function fill(card){
+    clearTimeout(card._t);
+    card.classList.remove("emptying", "reset");
+    card.classList.add("filled");
+  }
+  function empty(card){
+    card.classList.remove("clicked");
+    if (!card.classList.contains("filled")) return;
+    card.classList.remove("filled");
+    card.classList.add("emptying");
+    clearTimeout(card._t);
+    card._t = setTimeout(function(){
+      // le trait a disparu : on remet tout à zéro sans animation
+      card.classList.add("reset");
+      card.classList.remove("emptying");
+      void card.offsetWidth;
+      card.classList.remove("reset");
+    }, 470);
+  }
+  function emptyAll(except){
+    cards.forEach(function(c){ if (c !== except) empty(c); });
+  }
+
+  cards.forEach(function(card){
+    if (mouse){
+      card.addEventListener("mouseenter", function(){ fill(card); });
+      card.addEventListener("mouseleave", function(){ empty(card); });
+    }
+    card.addEventListener("click", function(e){
+      if (calm() || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      emptyAll(card);
+      fill(card);
+      card.classList.remove("clicked");
+      void card.offsetWidth;
+      card.classList.add("clicked");
+      // au toucher : on laisse le contour se remplir ; à la souris il est déjà rempli au survol
+      setTimeout(function(){ window.location.href = card.href; }, mouse ? 380 : 420);
+    });
+  });
+
+  // fumée dans chaque case : toujours là, très effacée ; elle se colore et suit le doigt ou la souris
+  const followers = [];
+  cards.forEach(function(card){
+    const smoke = document.createElement("span");
+    smoke.className = "smoke";
+    smoke.setAttribute("aria-hidden", "true");
+    smoke.innerHTML = '<span class="tint"></span><span class="gust"><span class="b1"></span><span class="b2"></span><span class="b3"></span></span><span class="follow"></span>';
+    card.insertBefore(smoke, card.firstChild);
+    const f = {card, el:smoke.querySelector(".follow"), gust:smoke.querySelector(".gust"), x:0, y:0, tx:0, ty:0, init:false};
+    followers.push(f);
+
+    // position du doigt / de la souris dans la case (en tenant compte du zoom éventuel)
+    const aim = function(e){
+      const p = e.touches ? e.touches[0] : e;
+      if (!p || p.clientX == null) return;
+      const r = card.getBoundingClientRect();
+      const z = r.width / card.offsetWidth || 1;
+      f.tx = (p.clientX - r.left) / z;
+      f.ty = (p.clientY - r.top) / z;
+      if (!f.init || !card.classList.contains("lit")){ f.x = f.tx; f.y = f.ty; f.init = true; }
+    };
+    // la case reste colorée quelques secondes après le dernier mouvement, puis s'efface lentement
+    const light = function(e){
+      if (e) aim(e);
+      card.classList.add("lit");
+      clearTimeout(card._lit);
+      card._lit = setTimeout(function(){ card.classList.remove("lit"); }, 2000);
+    };
+    card.addEventListener("touchstart", light, {passive:true});
+    card.addEventListener("touchmove", light, {passive:true});
+    card.addEventListener("mouseenter", light);
+    card.addEventListener("mousemove", light);
+    card.addEventListener("click", light);
+  });
+
+  // nappes de fumée : chacune a sa taille, son point de départ, puis dérive vers des points tirés au hasard,
+  // à des vitesses différentes, en grossissant ou rétrécissant
+  function wander(blob, card){
+    const W = card.offsetWidth, H = card.offsetHeight;
+    const size = blob._size;                                   // diamètre en px
+    const x = -size * .45 + Math.random() * (W - size * .1);   // la nappe peut déborder un peu des bords
+    const y = -size * .45 + Math.random() * (H - size * .1);
+    const sc = .7 + Math.random() * .7;
+    const to = `translate(${x.toFixed(0)}px,${y.toFixed(0)}px) scale(${sc.toFixed(2)})`;
+    if (!blob.animate || calm()){ blob.style.transform = to; return; }
+    const from = blob._t || to;
+    const a = blob.animate([{transform:from},{transform:to}], {duration:9000 + Math.random() * 16000, easing:"ease-in-out", fill:"forwards"});
+    blob._t = to;
+    a.onfinish = function(){ blob.style.transform = to; a.cancel(); wander(blob, card); };
+  }
+  followers.forEach(function(f){
+    f.card.querySelectorAll(".smoke .b1, .smoke .b2, .smoke .b3").forEach(function(blob){
+      const W = f.card.offsetWidth, H = f.card.offsetHeight;
+      blob._size = Math.max(W, H) * (.35 + Math.random() * .45);   // taille variable d'une nappe à l'autre
+      blob.style.width = blob._size + "px";
+      // point de départ au hasard, puis premier trajet
+      blob._t = null;
+      wander(blob, f.card);
+    });
+  });
+
+  // la nappe rejoint le doigt en douceur, avec un léger retard, comme de la fumée entraînée
+  if (!calm()){
+    (function loop(){
+      followers.forEach(function(f){
+        f.x += (f.tx - f.x) * .08;
+        f.y += (f.ty - f.y) * .08;
+        f.el.style.setProperty("--fx", f.x.toFixed(1) + "px");
+        f.el.style.setProperty("--fy", f.y.toFixed(1) + "px");
+      });
+      requestAnimationFrame(loop);
+    })();
+  }
+
+  // toutes les 30 secondes, un souffle traverse la fumée des cases, dans une direction au hasard
+  function gust(){
+    const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+    const d = dirs[Math.floor(Math.random() * dirs.length)];
+    followers.forEach(function(f, i){
+      if (!f.gust.animate) return;
+      const x = d[0] * 38, y = d[1] * 38;
+      f.gust.animate([
+        {transform:"translate(0,0) scale(1)", filter:"saturate(1)"},
+        {transform:`translate(${x}%,${y}%) scale(1.15)`, filter:"saturate(1.8) brightness(1.05)", offset:.45},
+        {transform:`translate(${x * 1.4}%,${y * 1.4}%) scale(1.05)`, filter:"saturate(1.3)", offset:.7},
+        {transform:"translate(0,0) scale(1)", filter:"saturate(1)"}
+      ], {duration:4200, delay:i * 220, easing:"ease-in-out"});
+    });
+  }
+  // ---------- décors des autres cases : dessinés au hasard, jamais sous le texte ----------
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const mix = p => `color-mix(in srgb,var(--c) ${p.toFixed(0)}%,var(--decorbg))`;
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const timers = [];
+  function every(fn, minS, maxS, firstMin){            // animation rare, jamais avant 10 s
+    if (calm()) return;
+    const go = function(){ fn(); timers.push(setTimeout(go, rand(minS, maxS) * 1000)); };
+    timers.push(setTimeout(go, rand(firstMin || 10, (firstMin || 10) + 15) * 1000));
+  }
+  function makeDecor(card, full){
+    let d = card.querySelector(".decor");
+    if (!d){
+      d = document.createElement("span");
+      d.className = "decor" + (full ? " full" : "");
+      d.setAttribute("aria-hidden", "true");
+      const sm = card.querySelector(".smoke");
+      card.insertBefore(d, sm ? sm.nextSibling : card.firstChild);
+    }
+    d.innerHTML = "";
+    return d;
+  }
+  // zones libres du bandeau du bas : là où aucune ligne de texte, icône ou flèche ne descend
+  function freeSegments(card, d, minW){
+    const c = card.getBoundingClientRect(), z = c.width / card.offsetWidth || 1;
+    const dr = d.getBoundingClientRect();
+    const W = d.offsetWidth, busy = [];
+    const addRect = function(r){
+      if (r.width < 1 || r.bottom <= dr.top + 1 || r.top >= dr.bottom) return;
+      busy.push([(r.left - dr.left) / z - 8, (r.right - dr.left) / z + 8]);
+    };
+    card.querySelectorAll("h2, p, .go").forEach(function(el){
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      [...range.getClientRects()].forEach(addRect);       // vraies lignes de texte, pas tout le bloc
+    });
+    card.querySelectorAll(".icon, .badge").forEach(el => addRect(el.getBoundingClientRect()));
+    busy.sort((p, q) => p[0] - q[0]);
+    const free = [];
+    let x = 8;
+    busy.forEach(function(b){ if (b[0] > x) free.push([x, b[0]]); x = Math.max(x, b[1]); });
+    if (W - 8 > x) free.push([x, W - 8]);
+    return free.filter(f => f[1] - f[0] >= (minW || 20));
+  }
+
+  // Lesen : petits groupes de livres dans les zones libres
+  const lesen = document.querySelector(".card.lesen");
+  let lesenBooks = [];
+  function buildLesen(){
+    if (!lesen) return;
+    const d = makeDecor(lesen), H = d.offsetHeight;
+    lesenBooks = [];
+    freeSegments(lesen, d, 26).forEach(function(seg){
+      // une étagère par zone libre, pas forcément pleine
+      const s0 = seg[0] + rand(0, 6), s1 = seg[1] - rand(0, 6);
+      const shelf = document.createElement("span");
+      shelf.className = "shelf";
+      shelf.style.left = s0 + "px"; shelf.style.width = (s1 - s0) + "px";
+      d.appendChild(shelf);
+      let x = s0 + 2;
+      while (x < s1 - 6){
+        const r = Math.random();
+        if (r < .08 && x + 26 < s1){                    // pile de livres couchés
+          const n = Math.floor(rand(2, 4)), wMax = rand(16, 24);
+          for (let k = 0; k < n; k++){
+            const b = document.createElement("span");
+            const w = wMax - k * rand(1, 3), hh = rand(3.5, 5);
+            b.className = "book flat";
+            b.style.cssText = `left:${x + (wMax - w) / 2}px;width:${w}px;height:${hh}px;bottom:${2 + k * (hh + .5)}px;background-color:${mix(rand(12, 30))}`;
+            d.appendChild(b);
+          }
+          x += wMax + rand(2, 4);
+          continue;
+        }
+        const w = rand(5, 10), h = H * rand(.45, .85);
+        if (x + w > s1) break;
+        const b = document.createElement("span");
+        b.className = "book" + (w > 7 && Math.random() < .45 ? " label" : "");
+        b.style.cssText = `left:${x}px;width:${w}px;height:${h}px;background-color:${mix(rand(12, 30))}`;
+        if (r > .9){                                    // livre penché contre son voisin
+          b.style.transformOrigin = "0 100%";
+          b.style.transform = `rotate(${rand(-12, -6)}deg)`;
+          x += 3;
+        } else lesenBooks.push(b);
+        d.appendChild(b);
+        x += w + rand(.5, 1.5);
+        if (Math.random() < .07) x += rand(5, 12);       // petit espace sur l'étagère
+      }
+    });
+  }
+  every(function(){                                     // un livre se soulève un peu, puis se remet en place
+    const b = pick(lesenBooks);
+    if (b && b.animate) b.animate([{transform:"translateY(0)"},{transform:`translateY(-${(b.offsetHeight * .3).toFixed(0)}px)`, offset:.45},{transform:"translateY(0)"}], {duration:1900, easing:"ease-in-out"});
+  }, 25, 55);
+
+  // zones occupées de la case (lignes de texte, icône, flèche, badge), en coordonnées de la case
+  function busyRects(card){
+    const c = card.getBoundingClientRect(), z = c.width / card.offsetWidth || 1, list = [];
+    const P = busyRects.pad == null ? 7 : busyRects.pad;
+    const add = function(r, pad){
+      if (r.width < 1) return;
+      list.push({l:(r.left - c.left) / z - pad, t:(r.top - c.top) / z - pad, r:(r.right - c.left) / z + pad, b:(r.bottom - c.top) / z + pad});
+    };
+    card.querySelectorAll("h2, p, .go").forEach(function(el){
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      [...range.getClientRects()].forEach(r => add(r, P));
+    });
+    card.querySelectorAll(".icon, .badge").forEach(el => add(el.getBoundingClientRect(), P));
+    return list;
+  }
+  // une place libre au hasard pour un rectangle w × h, en haut comme en bas de la case
+  function findSpot(card, w, h, loose, extra){
+    busyRects.pad = loose ? 3 : 7;
+    const W = card.offsetWidth, H = card.offsetHeight, m = loose ? 5 : 9, busy = busyRects(card).concat(extra || []);
+    if (W - 2 * m < w || H - 2 * m < h) return null;
+    for (let i = 0; i < 260; i++){
+      const x = m + Math.random() * (W - 2 * m - w), y = m + Math.random() * (H - 2 * m - h);
+      if (!busy.some(b => x < b.r && x + w > b.l && y < b.b && y + h > b.t)) return {x, y};
+    }
+    return null;
+  }
+
+  // Schreibwerkstatt : des mots allemands au hasard s'écrivent à la plume, à côté du texte (en haut ou en bas)
+  const schreib = document.querySelector(".card.schreib");
+  const WORDS_DE = ["Traum","Wald","Freund","Zukunft","Herbst","schreiben","Reise","Sonne","Heimat","Glück","Lied","Stern","Brief","Mut","Morgen","Wolke","Fernweh","Geduld","Abenteuer","Sprache"];
+  let schreibSvg = null;
+  function buildSchreib(){
+    if (!schreib) return;
+    const d = makeDecor(schreib, true);
+    const NS = "http://www.w3.org/2000/svg";
+    schreibSvg = document.createElementNS(NS, "svg");
+    schreibSvg.setAttribute("viewBox", `0 0 ${schreib.offsetWidth} ${schreib.offsetHeight}`);
+    d.appendChild(schreibSvg);
+    // pas de mot à l'ouverture : le premier mot s'écrit à la plume un peu après
+    clearTimeout(buildSchreib.t);
+    if (calm()) writeWord(true);
+    else buildSchreib.t = setTimeout(() => writeWord(false), 2200);
+  }
+  function writeWord(instant){
+    if (!schreibSvg) return;
+    const NS = "http://www.w3.org/2000/svg";
+    const size = schreib.offsetHeight < 150 ? 12 : 16;
+    // places des anciens mots (le nouveau mot s'écrit ailleurs, pas par-dessus)
+    const old = [...schreibSvg.querySelectorAll("text")].map(function(o){
+      const bb = o.getBBox();
+      return {l:bb.x - 8, t:bb.y - 6, r:bb.x + bb.width + 8, b:bb.y + bb.height + 6};
+    });
+    // l'ancien mot s'efface doucement
+    let delay = 0;
+    [...schreibSvg.querySelectorAll("g")].forEach(function(g){
+      delay = instant ? 0 : 900;                        // le nouveau mot commence quand l'ancien a bien pâli
+      if (g.animate){
+        const a = g.animate([{opacity:1},{opacity:0}], {duration:2200, easing:"ease-in-out", fill:"forwards"});
+        a.onfinish = () => g.remove();
+      } else g.remove();
+    });
+    const g = document.createElementNS(NS, "g");
+    const t = document.createElementNS(NS, "text");
+    t.setAttribute("class", "word");
+    t.setAttribute("font-size", size);
+    t.style.fill = mix(34);
+    t.textContent = pick(WORDS_DE);
+    g.appendChild(t);
+    schreibSvg.appendChild(g);
+    const tw = t.getComputedTextLength(), th = size * 1.35;
+    const spot = findSpot(schreib, tw + 4, th, false, old) || findSpot(schreib, tw + 4, th, true, old) || findSpot(schreib, tw + 4, th, true);
+    if (!spot){ g.remove(); return; }
+    const x = spot.x + 2, y = spot.y + size * 1.02;
+    t.setAttribute("x", x); t.setAttribute("y", y);
+    if (instant || calm() || !t.animate) return;
+    // la plume révèle le mot de gauche à droite, avec un bord d'encre adouci (masque en dégradé)
+    const id = "m" + Math.random().toString(36).slice(2), gid = id + "g";
+    const defs = document.createElementNS(NS, "defs");
+    defs.innerHTML =
+      `<linearGradient id="${gid}"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>` +
+      `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${schreib.offsetWidth}" height="${schreib.offsetHeight}">` +
+      `<rect class="solid" x="${x - 2}" y="${spot.y - 6}" height="${th + 12}" width="0" fill="#fff"/>` +
+      `<rect class="soft" x="${x - 2}" y="${spot.y - 6}" height="${th + 12}" width="4" fill="url(#${gid})"/></mask>`;
+    g.insertBefore(defs, t);
+    t.setAttribute("mask", `url(#${id})`);
+    const solid = defs.querySelector(".solid"), soft = defs.querySelector(".soft");
+    const nib = document.createElementNS(NS, "circle");
+    nib.setAttribute("r", 1.8); nib.style.fill = mix(70); nib.style.opacity = 0;
+    g.appendChild(nib);
+    const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    let t0 = null; const dur = 420 * t.textContent.length;
+    // position de chaque lettre : la plume monte et descend une fois par lettre (deux pour m, w), comme en écrivant
+    const chars = [];
+    for (let i = 0; i < t.textContent.length; i++){
+      const a0 = t.getStartPositionOfChar(i).x, a1 = t.getEndPositionOfChar(i).x;
+      const ch = t.textContent[i];
+      const tall = "bdfhklt".includes(ch) || ch === ch.toUpperCase();
+      chars.push({a0, a1, loops: "mwMW".includes(ch) ? 2 : 1, top: tall ? .72 : .48});
+    }
+    const nibY = function(px){
+      const c = chars.find(c => px >= c.a0 && px <= c.a1) || chars[chars.length - 1];
+      const p = (px - c.a0) / Math.max(1, c.a1 - c.a0);
+      return y - size * (.06 + c.top * Math.abs(Math.sin(p * Math.PI * c.loops)));
+    };
+    setTimeout(function(){
+      nib.style.transition = "opacity .4s"; nib.style.opacity = 1;
+      requestAnimationFrame(function step(now){
+        if (t0 === null) t0 = now;
+        const k = ease(Math.min(1, (now - t0) / dur));
+        const w = (tw + 4) * k;
+        // l'encre apparaît exactement sous la pointe de la plume
+        solid.setAttribute("width", Math.max(0, w));
+        soft.setAttribute("x", x - 2 + w);
+        nib.setAttribute("cx", x - 2 + w);
+        nib.setAttribute("cy", nibY(x - 2 + w));
+        if (k < 1) requestAnimationFrame(step);
+        else { nib.style.transition = "opacity .8s"; nib.style.opacity = 0; }
+      });
+    }, delay);
+  }
+  every(() => writeWord(false), 9, 16, 10);
+
+  // Aussprache : une onde sonore courte, placée au hasard à côté du texte (en haut ou en bas)
+  const sprache = document.querySelector(".card.sprache");
+  let spracheBars = [];
+  function buildSprache(){
+    if (!sprache) return;
+    const d = makeDecor(sprache, true), step = 6;
+    spracheBars = [];
+    let H = sprache.offsetHeight < 150 ? 20 : 26;
+    let len = rand(90, 170), spot = null;
+    while (!spot && len >= 36){ spot = findSpot(sprache, len, H); if (!spot) len -= 14; }
+    // case petite (portrait) : onde plus courte et plus basse, marges plus serrées, mais jamais sur le texte
+    if (!spot){
+      H = 14;
+      for (len = 60; !spot && len >= 24; len -= 6) spot = findSpot(sprache, len, H, true);
+    }
+    if (!spot) return;
+    const n = Math.floor(len / step);
+    const f1 = rand(1, 2.5), f2 = rand(3, 6), ph = rand(0, 6);
+    for (let i = 0; i < n; i++){
+      const t = i / n;
+      // enveloppe qui monte puis redescend, comme un mot prononcé
+      const env = Math.sin(t * Math.PI) * (.35 + .65 * Math.abs(Math.sin(t * Math.PI * f1 + ph))) * (.6 + .4 * Math.abs(Math.sin(t * Math.PI * f2)));
+      const h = Math.max(2, H * .95 * env * rand(.6, 1));
+      const bar = document.createElement("span");
+      bar.className = "bar";
+      bar.style.cssText = `left:${spot.x + i * step}px;height:${h}px;top:${(spot.y + H / 2 - h / 2)}px;--d:${rand(3, 6).toFixed(1)}s;--dl:${(-rand(0, 6)).toFixed(1)}s`;
+      bar.innerHTML = "<i></i>";
+      d.appendChild(bar);
+      spracheBars.push(bar.firstChild);
+    }
+  }
+  every(function(){                                     // comme si quelqu'un prononçait un mot
+    const ltr = Math.random() < .5;
+    spracheBars.forEach(function(b, i){
+      if (!b.animate) return;
+      const j = ltr ? i : spracheBars.length - 1 - i;
+      b.animate([{transform:"scaleY(1)"},{transform:`scaleY(${rand(1.4, 1.9).toFixed(2)})`, offset:.4},{transform:"scaleY(1)"}], {duration:700, delay:j * 22, easing:"ease-in-out"});
+    });
+  }, 25, 55);
+
+  // Starke Verben : grande voyelle en filigrane qui passe de i à a à u (singen, sang, gesungen)
+  const verben = document.querySelector(".card.verben");
+  let vowels = [], vCur = Math.floor(Math.random() * 3);
+  function buildVerben(){
+    if (!verben) return;
+    const d = makeDecor(verben, true);
+    const H = verben.offsetHeight, W = verben.offsetWidth;
+    const size = H * 1.25;                              // voyelle bien lisible même dans une case basse
+    const pos = rand(.55, .82) * W;
+    vowels = ["i", "a", "u"].map(function(v, i){
+      const el = document.createElement("span");
+      el.className = "vowel" + (i === vCur ? " on" : "");
+      el.textContent = v;
+      el.style.fontSize = size + "px";
+      el.style.left = pos + "px";
+      d.appendChild(el);
+      return el;
+    });
+  }
+  every(function(){
+    if (!vowels.length) return;
+    vowels[vCur].classList.remove("on");
+    vCur = (vCur + 1) % 3;
+    vowels[vCur].classList.add("on");
+  }, 12, 26, 10);
+
+  // construction, puis reconstruction quand la mise en page change (police chargée, rotation, fenêtre)
+  function buildDecors(){ buildLesen(); buildSchreib(); buildSprache(); buildVerben(); }
+  // on attend que la page soit calée (titre, zoom, espacements) avant de chercher les zones libres
+  setTimeout(buildDecors, 60);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(buildDecors, 80));
+  let decorTimer = null, decorW = window.innerWidth, decorH = window.innerHeight;
+  window.addEventListener("resize", function(){
+    if (Math.abs(window.innerWidth - decorW) < 2 && Math.abs(window.innerHeight - decorH) < 60) return;
+    decorW = window.innerWidth; decorH = window.innerHeight;
+    clearTimeout(decorTimer);
+    decorTimer = setTimeout(buildDecors, 300);
+  });
+
+  // icônes : au toucher, une petite animation qui raconte l'atelier, sans ouvrir le lien
+  const iconAnims = {
+    // le livre se ferme puis se rouvre
+    lesen: function(svg){
+      svg.style.transformOrigin = "50% 50%";
+      svg.animate([{transform:"scaleX(1)"},{transform:"scaleX(.12)", offset:.35},{transform:"scaleX(.12)", offset:.55},{transform:"scaleX(1)"}], {duration:1000, easing:"ease-in-out"});
+    },
+    // le stylo trace la ligne
+    schreib: function(svg){
+      const p = svg.querySelectorAll("path"), line = p[2];
+      svg.style.overflow = "visible";
+      line.style.strokeDasharray = 8;
+      line.animate([{strokeDashoffset:8},{strokeDashoffset:8, offset:.2},{strokeDashoffset:0, offset:.75},{strokeDashoffset:0}], {duration:1400, easing:"ease-in-out"});
+      [p[0], p[1]].forEach(el => el.animate([
+        {transform:"translate(0,0)"},
+        {transform:"translate(9px,2px)", offset:.2},
+        {transform:"translate(17px,2px)", offset:.75},
+        {transform:"translate(0,0)"}
+      ], {duration:1400, easing:"ease-in-out"}));
+    },
+    // les ondes du haut-parleur se diffusent
+    sprache: function(svg){
+      const p = svg.querySelectorAll("path");
+      svg.style.overflow = "visible";
+      [p[1], p[2]].forEach(function(w, i){
+        w.style.transformOrigin = "11.5px 12px";
+        w.animate([
+          {opacity:0, transform:"scale(.6)"},
+          {opacity:1, transform:"scale(1)", offset:.35},
+          {opacity:0, transform:"scale(1.5)"}
+        ], {duration:600, delay:i * 120, iterations:1, easing:"ease-out"});
+      });
+    },
+    // la porte du château s'ouvre puis se referme
+    quest: function(svg){
+      const door = svg.querySelectorAll("path")[1];
+      door.style.transformOrigin = "10px 19px";
+      door.animate([{transform:"scaleX(1)"},{transform:"scaleX(.1)", offset:.35},{transform:"scaleX(.1)", offset:.65},{transform:"scaleX(1)"}], {duration:1300, easing:"ease-in-out"});
+      svg.animate([{transform:"translateY(0)"},{transform:"translateY(-2px)", offset:.5},{transform:"translateY(0)"}], {duration:1300, easing:"ease-in-out"});
+    },
+    // les lettres se fondent et s'échangent (i et u changent de place, puis reviennent)
+    verben: function(box){
+      const v = box.querySelectorAll(".v");
+      if (v.length < 3) return;
+      const dx = v[2].offsetLeft - v[0].offsetLeft;
+      const blur = [{opacity:1, filter:"blur(0)"},{opacity:.25, filter:"blur(1.5px)", offset:.25},{opacity:1, filter:"blur(0)", offset:.45},{opacity:1, filter:"blur(0)", offset:.55},{opacity:.25, filter:"blur(1.5px)", offset:.75},{opacity:1, filter:"blur(0)"}];
+      v[0].animate([{transform:"translateX(0)"},{transform:`translateX(${dx}px)`, offset:.45},{transform:`translateX(${dx}px)`, offset:.55},{transform:"translateX(0)"}], {duration:1800, easing:"ease-in-out"});
+      v[2].animate([{transform:"translateX(0)"},{transform:`translateX(${-dx}px)`, offset:.45},{transform:`translateX(${-dx}px)`, offset:.55},{transform:"translateX(0)"}], {duration:1800, easing:"ease-in-out"});
+      v[0].animate(blur, {duration:1800, composite:"add"});
+      v[2].animate(blur, {duration:1800, composite:"add"});
+      v[1].animate([{opacity:1},{opacity:.3, offset:.5},{opacity:1}], {duration:1800});
+    }
+  };
+  cards.forEach(function(card){
+    const icon = card.querySelector(".icon");
+    if (!icon) return;
+    const kind = Object.keys(iconAnims).find(k => card.classList.contains(k));
+    let busy = false;
+    icon.addEventListener("click", function(e){
+      e.preventDefault();                               // le lien ne s'ouvre pas
+      e.stopPropagation();                              // ni l'animation d'ouverture de la case
+      if (calm() || busy || !icon.animate || !kind) return;
+      busy = true; setTimeout(() => busy = false, 1500);
+      const target = icon.querySelector("svg") || icon.firstElementChild;
+      iconAnims[kind](target);
+      icon.animate([{transform:"scale(1)"},{transform:"scale(.93)", offset:.15},{transform:"scale(1)"}], {duration:450, easing:"ease-out"});
+    });
+  });
+
+  // petit chevalier : traverse la forêt de la case Quest de temps en temps, au hasard
+  // (jamais avant 10 secondes après l'ouverture de la page)
+  const kPath = document.querySelector(".knight-path"), knight = kPath && kPath.querySelector(".knight");
+  // sapins : position, taille et plan (devant / derrière) tirés au hasard
+  const treeBox = kPath && kPath.querySelector(".trees");
+  function plantTrees(){
+    if (!treeBox) return;
+    treeBox.innerHTML = "";
+    const W = kPath.offsetWidth, H = kPath.offsetHeight;
+    const n = Math.max(6, Math.round(W / 34));
+    for (let i = 0; i < n; i++){
+      const t = document.createElement("span");
+      const h = H * (.5 + Math.random() * .45);
+      t.className = "tree " + (Math.random() < .5 ? "front" : "back");
+      t.style.height = h + "px";
+      t.style.left = ((i + Math.random() * .8) * W / n - h * .3) + "px";
+      treeBox.appendChild(t);
+    }
+  }
+  // à chaque passage, les sapins changent de plan au hasard : le chevalier passe tantôt devant, tantôt derrière
+  function shuffleLayers(){
+    if (!treeBox) return;
+    treeBox.querySelectorAll(".tree").forEach(function(t){
+      const front = Math.random() < .5;
+      t.classList.toggle("front", front);
+      t.classList.toggle("back", !front);
+    });
+  }
+  plantTrees();
+
+  // montagnes en relief, redessinées au hasard à chaque ouverture
+  const forest = document.querySelector(".card.quest .forest");
+  if (forest){
+    const NS = "http://www.w3.org/2000/svg";
+    const r = (a, b) => a + Math.random() * (b - a);
+    let far = "", lit = "", shade = "";
+    // chaîne lointaine : sommets larges et doux
+    for (let x = -20; x < 420; x += r(40, 70)){
+      const h = r(22, 40), hw = r(28, 45);
+      far += `M${x - hw} 46L${x} ${46 - h}L${x + hw} 46Z`;
+    }
+    // chaîne proche : ligne de crête avec des sommets bien marqués.
+    // 1) les cols : hauteur variable, jamais au ras du sol (ils cachent les pieds du chevalier lointain)
+    const cols = [];
+    for (let x = -14; x < 430; x += r(22, 40)) cols.push([x, r(9.5, 14)]);
+    // 2) un sommet entre deux cols, toujours nettement plus haut qu'eux (pas de sommet aplati),
+    //    décalé au hasard vers la gauche ou la droite pour des versants inégaux
+    const pts = [];
+    cols.forEach((c, i) => {
+      pts.push([c[0], 46 - c[1]]);
+      const n = cols[i + 1];
+      if (!n) return;
+      const px = c[0] + (n[0] - c[0]) * r(.35, .65);
+      const ph = Math.min(36, Math.max(c[1], n[1]) + r(9, 20));
+      pts.push([px, 46 - ph]);
+    });
+    let base = "M-14 46";
+    pts.forEach(p => base += `L${p[0].toFixed(1)} ${p[1].toFixed(1)}`);
+    base += `L${pts[pts.length - 1][0].toFixed(1)} 46Z`;
+    // 3) relief, lumière venant de la gauche : versant gauche éclairé, versant droit dans l'ombre,
+    //    séparés par une arête oblique qui descend du sommet (plus naturel qu'une coupe verticale)
+    for (let i = 1; i < pts.length - 1; i += 2){
+      const L = pts[i - 1], P = pts[i], R = pts[i + 1];
+      const foot = P[0] + (R[0] - P[0]) * r(.15, .4);        // pied de l'arête d'ombre
+      shade += `M${P[0].toFixed(1)} ${P[1].toFixed(1)}L${R[0].toFixed(1)} ${R[1].toFixed(1)}L${R[0].toFixed(1)} 46L${foot.toFixed(1)} 46Z`;
+      const footL = L[0] + (P[0] - L[0]) * r(.55, .8);
+      lit += `M${L[0].toFixed(1)} ${L[1].toFixed(1)}L${P[0].toFixed(1)} ${P[1].toFixed(1)}L${footL.toFixed(1)} 46L${L[0].toFixed(1)} 46Z`;
+    }
+    // deux calques : chaîne lointaine et chaîne proche, pour que le chevalier puisse passer entre les deux
+    const near = forest.cloneNode(false);
+    near.setAttribute("class", "forest near-range");
+    forest.innerHTML = "";
+    [[forest, "far", far], [near, "base", base], [near, "lit", lit], [near, "shade", shade]].forEach(function(p){
+      const path = document.createElementNS(NS, "path");
+      path.setAttribute("class", p[1]);
+      path.setAttribute("d", p[2]);
+      p[0].appendChild(path);
+    });
+    if (kPath){ kPath.insertBefore(near, kPath.firstChild); kPath.insertBefore(forest, kPath.firstChild); }
+  }
+
+  // petite lune en croissant, position et orientation au hasard
+  const questCard = document.querySelector(".card.quest");
+  if (questCard){
+    const moon = document.createElement("span");
+    moon.className = "moon";
+    moon.setAttribute("aria-hidden", "true");
+    moon.innerHTML = '<svg viewBox="0 0 20 20" fill="currentColor"><path d="M12.5 1.5A8.5 8.5 0 1 0 18.5 15 7 7 0 0 1 12.5 1.5Z"/></svg>';
+    moon.style.transform = "rotate(" + Math.round(-25 + Math.random() * 50) + "deg)";
+    questCard.insertBefore(moon, questCard.firstChild);
+    // on cherche au hasard une place libre, sans toucher le texte, l'icône ni la flèche
+    function placeMoon(){
+      const c = questCard.getBoundingClientRect();
+      const z = c.width / questCard.offsetWidth || 1;
+      const W = questCard.offsetWidth, H = questCard.offsetHeight, m = 12, gap = 6;
+      const busy = [...questCard.querySelectorAll("h2, p, .icon, .go, .badge")].map(function(el){
+        const r = el.getBoundingClientRect();
+        return {l:(r.left - c.left) / z - gap, t:(r.top - c.top) / z - gap, r:(r.right - c.left) / z + gap, b:(r.bottom - c.top) / z + gap};
+      });
+      // la lune reste dans le ciel : moitié haute de la case, jamais au niveau des montagnes
+      const yMax = Math.max(6, Math.min(H * .5, H - 48) - m);
+      for (let i = 0; i < 300; i++){
+        const x = 8 + Math.random() * (W - 16 - m), y = 5 + Math.random() * (yMax - 5);
+        const hit = busy.some(function(b){ return x < b.r && x + m > b.l && y < b.b && y + m > b.t; });
+        if (!hit){ moon.style.left = x + "px"; moon.style.top = y + "px"; moon.style.visibility = "visible"; return; }
+      }
+      moon.style.visibility = "hidden";   // aucune place libre : pas de lune plutôt qu'une lune sur le texte
+    }
+    placeMoon();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeMoon);
+    let moonW = window.innerWidth, moonH = window.innerHeight;
+    window.addEventListener("resize", function(){
+      if (Math.abs(window.innerWidth - moonW) < 2 && Math.abs(window.innerHeight - moonH) < 60) return;
+      moonW = window.innerWidth; moonH = window.innerHeight;
+      placeMoon();
+    });
+  }
+
+  let plantW = kPath ? kPath.offsetWidth : 0;
+  window.addEventListener("resize", function(){
+    if (kPath && Math.abs(kPath.offsetWidth - plantW) > 20){ plantW = kPath.offsetWidth; plantTrees(); }
+  });
+
+  function knightWalk(){
+    if (!knight || !knight.animate) return;
+    shuffleLayers();
+    const w = kPath.offsetWidth, kw = knight.offsetWidth;
+    // au loin (derrière la chaîne proche) ou au premier plan, au hasard
+    const far = Math.random() < .45;
+    knight.classList.toggle("far", far);
+    knight.classList.toggle("near", !far);
+    const sc = far ? .72 : 1, op = far ? .62 : .8;
+    const ltr = Math.random() < .5;                       // de gauche à droite, ou l'inverse
+    const from = ltr ? -kw - 4 : w + 4, to = ltr ? w + 4 : -kw - 4;
+    const s = `scale(${ltr ? sc : -sc}, ${sc})`;          // retourné quand il marche vers la gauche
+    knight.animate([
+      {transform:`translateX(${from}px) ${s}`, opacity:0},
+      {opacity:op, offset:.04},
+      {opacity:op, offset:.96},
+      {transform:`translateX(${to}px) ${s}`, opacity:0}
+    ], {duration:Math.max(9000, w / 24 * 1000) * (far ? 1.5 : 1), easing:"linear"});   // au loin, il paraît avancer plus lentement
+    setTimeout(knightWalk, 45000 + Math.random() * 60000);   // prochain passage dans 45 s à 1 min 45
+  }
+  if (!calm() && knight) setTimeout(knightWalk, 10000 + Math.random() * 25000);
+
+  if (!calm()){
+    setTimeout(gust, 6000);
+    setInterval(gust, 30000);
+  }
+
+  // clic ou toucher ailleurs sur la page : le contour se vide
+  document.addEventListener("pointerdown", function(e){
+    if (!e.target.closest(".card")){
+      emptyAll(null);
+      // clic ailleurs : toutes les cases s'effacent lentement
+      cards.forEach(function(c){ clearTimeout(c._lit); c.classList.remove("lit"); });
+    }
+  });
+  // retour en arrière vers cette page : le contour se vide aussi
+  window.addEventListener("pageshow", function(){ emptyAll(null); });
+})();
+</script>
+<script>
+/* ===== easter eggs de l'accueil ===== */
+(()=>{
+ const calme=()=>document.documentElement.classList.contains("calme");
+ const hasard=(a,z)=>a+Math.random()*(z-a);
+ /* bulle : lettres qui se déposent puis se dispersent en poussière (comme sur les autres pages) */
+ let bulle=null,bulleT=0;
+ function montrerBulle(de,fr,ancre,duree){
+  if(bulle)bulle.remove();clearTimeout(bulleT);
+  bulle=document.createElement("div");bulle.className="hmbulle";bulle.setAttribute("role","status");
+  bulle.innerHTML='<b lang="de" translate="no"></b><i></i>';
+  const lettres=[];
+  [[bulle.querySelector("b"),de],[bulle.querySelector("i"),fr]].forEach(([el,txt])=>{
+   el.setAttribute("aria-label",txt);
+   txt.split(/( )/).forEach(m=>{
+    if(m===" "){el.append(" ");return}
+    const w=document.createElement("span");w.style.whiteSpace="nowrap";w.setAttribute("aria-hidden","true");
+    [...m].forEach(ch=>{const s=document.createElement("span");s.className="tl";s.textContent=ch;w.append(s);lettres.push(s)});
+    el.append(w);
+   });
+  });
+  document.body.append(bulle);
+  /* place libre entre la dernière case visible et le bouton Animationen */
+  const r=ancre.getBoundingClientRect(),ab=document.getElementById("animBtn"),rb=ab?ab.getBoundingClientRect():r;
+  const bas=Math.min(r.top,rb.top)-4;
+  const cases=[...document.querySelectorAll(".card")].map(c=>c.getBoundingClientRect()).filter(c=>c.top<bas);
+  const libre=bas-Math.max(8,cases.length?Math.max(...cases.map(c=>c.bottom))+2:0);
+  bulle.style.left="50%";
+  let h=bulle.offsetHeight;
+  if(h>libre){
+   /* pas la place : on retire la traduction */
+   const fr=bulle.querySelector("i");fr.remove();
+   for(let k=lettres.length-1;k>=0;k--)if(fr.contains(lettres[k]))lettres.splice(k,1);
+   h=bulle.offsetHeight;
+  }
+  if(h<=libre)bulle.style.top=(bas-h)+"px";
+  else{
+   /* toujours pas la place (écran d'ordinateur peu haut) : la phrase se met à gauche du bouton Animationen, à sa hauteur */
+   bulle.classList.add("cote");
+   const w=bulle.offsetWidth;
+   if(rb.left-16-w>=8){bulle.style.left=(rb.left-16-w)+"px";bulle.style.top=(rb.top+(rb.height-bulle.offsetHeight)/2)+"px"}
+   else{bulle.classList.remove("cote");bulle.style.top=Math.max(8,bas-h)+"px"}
+  }
+  const b=bulle;
+  if(!calme()){
+   b.animate([{opacity:0},{opacity:1}],{duration:260,easing:"ease-out"});
+   lettres.forEach(s=>s.animate([
+    {opacity:0,filter:"blur(4px)",transform:`translate(${hasard(-8,8).toFixed(1)}px,${hasard(3,10).toFixed(1)}px) scale(.6)`},
+    {opacity:1,filter:"blur(0)",transform:"translate(0,0) scale(1)"}],
+    {duration:520,delay:hasard(0,260),easing:"cubic-bezier(.2,.7,.3,1)",fill:"backwards"}));
+  }
+  bulleT=setTimeout(()=>{
+   const fin=()=>{b.remove();if(bulle===b)bulle=null};
+   if(calme()){fin();return}
+   lettres.forEach(s=>s.animate([
+    {opacity:1,filter:"blur(0)",transform:"translate(0,0)"},
+    {opacity:0,filter:"blur(3px)",transform:`translate(${hasard(-7,7).toFixed(1)}px,${hasard(-9,-2).toFixed(1)}px) scale(.7)`}],
+    {duration:240,delay:hasard(0,90),easing:"ease-in",fill:"forwards"}));
+   const a=b.animate([{opacity:1},{opacity:1,offset:.45},{opacity:0}],{duration:620,easing:"ease-in",fill:"forwards"});a.onfinish=fin;
+  },duree||2400);
+ }
+ /* 3 : Claudius répond */
+ const PHRASES=[["Ich helfe nur ein bisschen…","J’aide juste un peu…"],
+  ["Herr Martin macht die Arbeit!","C’est Herr Martin qui fait le travail !"],
+  ["Viel Spaß beim Lernen!","Amuse-toi bien en apprenant !"],
+  ["Fragen? Frag Herrn Martin!","Des questions ? Demande à Herr Martin !"],
+  ["Ich bin nur der Freund im Hintergrund.","Je ne suis que l’ami dans l’ombre."]];
+ let derniere=-1;
+ const cl=document.querySelector(".hm-claudius");
+ if(cl)cl.addEventListener("click",()=>{if(bulle)return;   /* une phrase à la fois, jusqu'à sa disparition */
+  let k;do{k=Math.random()*PHRASES.length|0}while(k===derniere);derniere=k;montrerBulle(PHRASES[k][0],PHRASES[k][1],cl)});
+ /* 4 : cinq touchers rapides sur « Herr Martin » → les cases font la ola, avec leur fumée */
+ const nom=document.querySelector(".hm-nom");let taps=[],olaFin=0;
+ if(nom)nom.addEventListener("click",()=>{
+  const t=performance.now();
+  if(t<olaFin){taps=[];return}   /* pas de nouvelle vague avant la fin de la précédente */
+  taps=taps.filter(x=>t-x<900);taps.push(t);
+  if(taps.length<5)return;taps=[];
+  const cases=[...document.querySelectorAll(".card")];
+  olaFin=t+(calme()?0:(cases.length-1)*120)+2300;
+  cases.forEach((c,i)=>{
+   setTimeout(()=>{
+    c.classList.add("lit");clearTimeout(c._ola);c._ola=setTimeout(()=>c.classList.remove("lit"),2200);
+    if(!calme())c.animate([{transform:"translateY(0)"},{transform:"translateY(-12px)",offset:.4},{transform:"translateY(0)"}],
+     {duration:700,easing:"cubic-bezier(.3,.6,.3,1)",composite:"add"});
+   },calme()?0:i*120);
+  });
+ });
+})();
+</script>
+<script>
+/* bouton Animationen : interrupteur, comme Dunkelmodus */
+document.querySelectorAll(".animbtn").forEach(function(b){
+ b.setAttribute("aria-checked",String(!document.documentElement.classList.contains("calme")));
+ b.addEventListener("click",function(){
+  var oui=b.getAttribute("aria-checked")!=="true";
+  b.setAttribute("aria-checked",String(oui));   /* l'interrupteur bascule d'abord… */
+  hmAnimations(oui);                             /* …les animations ne s'arrêtent qu'une fois la bascule finie */
+ });
+});
+</script>
+</body>
+</html>
