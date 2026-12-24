@@ -1217,6 +1217,8 @@ body{min-height:100vh;min-height:100dvh}
 @media(min-width:861px),(orientation:landscape) and (max-height:520px){
   .shell:is(.shell,#zz){min-height:calc(100vh - env(safe-area-inset-top,0px));min-height:calc(100dvh - env(safe-area-inset-top,0px))}
 }
+/* pas de zoom au double toucher (iPhone surtout) ; le zoom à deux doigts reste possible */
+html,body,body *{touch-action:manipulation}
 /* ===== Android : rendu allégé ===== */
 /* fumée : le flou est peint une fois pour toutes dans le dégradé */
 html.leger .smoke :is(.b1,.b2,.b3,.follow){filter:none;background:none}
@@ -3287,6 +3289,19 @@ document.querySelectorAll(".animbtn").forEach(function(b){
   hmAnimations(oui);                             /* …les animations ne s'arrêtent qu'une fois la bascule finie */
  });
 });
+</script>
+<script>
+/* complément pour Safari, qui peut encore zoomer au double toucher sur le fond ou un texte :
+   on annule le second toucher rapproché, sauf sur ce qui se touche (cases, boutons, mot du jour, titre, pied de page) */
+(function(){
+ var t0=0,x0=0,y0=0;
+ document.addEventListener("touchend",function(e){
+  if(e.touches.length||e.changedTouches.length!==1){t0=0;return}
+  var c=e.changedTouches[0],t=Date.now(),proche=t-t0<350&&Math.abs(c.clientX-x0)<40&&Math.abs(c.clientY-y0)<40;
+  t0=t;x0=c.clientX;y0=c.clientY;
+  if(proche&&e.cancelable&&e.target.closest&&!e.target.closest("a,button,[role=button],h1,.wotd,footer"))e.preventDefault();
+ },{passive:false});
+})();
 </script>
 <script>
 /* pages et polices gardées sur l'appareil (voir sw.js) */
