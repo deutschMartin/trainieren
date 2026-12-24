@@ -37,15 +37,11 @@
 })();
 </script>
 
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f3efe7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#12151c" media="(prefers-color-scheme: dark)">
 <title>Deutsch mit Herrn Martin</title>
-<link rel="apple-touch-icon" href="icon.png?v=2">
-<link rel="icon" type="image/png" href="icon.png">
-<link rel="manifest" href="manifest.json">
-<meta name="apple-mobile-web-app-title" content="Deutsch">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;800&family=Atkinson+Hyperlegible&display=swap" rel="stylesheet">
@@ -1206,15 +1202,16 @@ html.sans-sous header :is(.subtitle,.intro){display:none}
 @media(max-width:680px) and (orientation:portrait){.wd-front .wd-choices{flex-basis:100%;justify-content:center}.wd-front{align-content:flex-start;padding-top:7px;row-gap:12px}}
 .card:is(.card,#zz){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}   /* fond uni : flou invisible, mais coûteux et rallumé à chaque mouvement */
 .shell>header,.shell>.wotd,main .card,main .divider{will-change:transform}
-/* iPhone, app installée ou Safari : place réservée pour la barre du bas, l'encoche et les coins arrondis */
-body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)}
-@media(max-width:860px){.shell:is(.shell,#zz){padding-bottom:calc(38px + env(safe-area-inset-bottom,0px))!important}}
 /* ===== Animationen : non ===== */
 html.calme *,html.calme *::before,html.calme *::after{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;
   transition-duration:1ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
 /* plus de fumée, de titre coloré ni de confettis */
 html.calme .smoke,html.calme :is(.hmconf,.hmflag){display:none!important}
 html.calme h1 .fill{visibility:hidden!important}
+
+/* bords de page : pas de rebond (iOS) ; page figée quand tout tient dans l'écran */
+html,body{overscroll-behavior-y:none}
+html.tient{overflow:hidden}
 </style>
 </head>
 <body>
@@ -1332,9 +1329,7 @@ html.calme h1 .fill{visibility:hidden!important}
   <footer><button class="animbtn animpied" id="animBtn" role="switch" aria-checked="true" translate="no"><span>Animationen</span><i class="sw" aria-hidden="true"></i></button><span class="hm-nom">Herr Martin</span> · Mit Hilfe seines Freundes <span class="hm-claudius">Claudius</span></footer>
 </div>
 
-<script>(function(){var f=document.querySelector("footer");if(!f)return;var m=function(){document.documentElement.style.setProperty("--pied",f.offsetHeight+"px")};m();addEventListener("resize",m);
-/* l'iPhone peut donner la hauteur de sa barre un peu après l'ouverture : on recale alors la page */
-if(window.ResizeObserver){var h=f.offsetHeight;new ResizeObserver(function(){if(Math.abs(f.offsetHeight-h)<2)return;h=f.offsetHeight;m();dispatchEvent(new Event("relayout"))}).observe(f)}})();</script>
+<script>(function(){var f=document.querySelector("footer");if(!f)return;var m=function(){document.documentElement.style.setProperty("--pied",f.offsetHeight+"px")};m();addEventListener("resize",m);})();</script>
 <script>
 // Mot du jour : un mot différent chaque jour, choisi dans cette liste (à compléter librement)
 // 109 mots, tirés des axes des programmes d'allemand du lycée (représentation de soi, générations,
@@ -1927,26 +1922,20 @@ const WORDS = [
 
   fill();
   measureMax();
-  // état du mot du jour gardé sur l'appareil jusqu'au lendemain : au retour sur l'accueil ou à la réouverture de l'app, il revient tel quel, sans animation
+  // état du mot du jour gardé pendant la visite (onglet ouvert) : au retour sur l'accueil, il revient tel quel, sans animation
   const ETAT = "hm-accueil-mot";
   function garder(){
-    try{ localStorage.setItem(ETAT, JSON.stringify({jour:today, offset:offset, seen:seen,
+    try{ sessionStorage.setItem(ETAT, JSON.stringify({jour:today, offset:offset, seen:seen,
       ouvert:!box.classList.contains("closed"), retourne:box.classList.contains("flipped")})); }catch(e){}
   }
   addEventListener("pagehide", garder);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") garder(); });
   (function reprendre(){
     let e = null;
-    try{ e = JSON.parse(localStorage.getItem(ETAT)); }catch(_){}
-    if (!e || e.jour !== today) return;
+    try{ e = JSON.parse(sessionStorage.getItem(ETAT)); }catch(_){}
+    if (!e || e.jour !== today || !e.ouvert) return;
     Object.keys(e.seen || {}).forEach(k => { seen[k] = e.seen[k]; });
     offset = Math.max(-30, Math.min(0, e.offset | 0));
-    if (!e.ouvert){                                      // case refermée : elle reste fermée, mais la réponse est gardée
-      fill();
-      title.textContent = titleFor(offset);
-      if (memo(offset).choice){ box.classList.add("nav"); if (e.retourne) flip(true); }
-      return;
-    }
     // ouverture immédiate, sans poussière ni écriture rejouée
     document.documentElement.classList.add("sans-sous");
     box.classList.remove("closed");
@@ -1961,10 +1950,6 @@ const WORDS = [
     if (!memo(offset).written) setTimeout(write, 400);
     window.dispatchEvent(new Event("relayout"));
   })();
-  // app laissée ouverte jusqu'au lendemain : on recharge pour afficher le nouveau mot
-  const nouveauJour = () => { const d = new Date(); if (document.visibilityState === "visible" && Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000) !== today) location.reload(); };
-  document.addEventListener("visibilitychange", nouveauJour);
-  addEventListener("pageshow", nouveauJour);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measureMax(); window.dispatchEvent(new Event("relayout")); });
   let mw = window.innerWidth;
   window.addEventListener("resize", function(){
@@ -3192,8 +3177,65 @@ document.querySelectorAll(".animbtn").forEach(function(b){
 });
 </script>
 <script>
-/* pages et polices gardées sur l'appareil (voir sw.js) */
-if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){})});
+/* ===== défilement : bloqué quand le contenu tient dans l'écran, sans rebond en haut et en bas ===== */
+(()=>{
+ const R=document.documentElement,vv=window.visualViewport,sait=!!(window.CSS&&CSS.supports&&CSS.supports('overscroll-behavior-y','none'));
+ const zoom=()=>!!vv&&vv.scale>1.01;
+ /* clavier ouvert : on laisse la page bouger pour que le champ reste visible */
+ const saisie=()=>{const a=document.activeElement;return !!a&&matchMedia('(pointer:coarse)').matches&&a.matches('textarea,select,input:not([type=checkbox]):not([type=radio]):not([type=button])')};
+ /* bas du contenu réel, sans la marge vide de fin de page */
+ function basReel(){
+  let bas=0;
+  (function suivre(e){for(const x of e.children){
+   if(/^(SCRIPT|STYLE|TEMPLATE)$/.test(x.tagName))continue;
+   const s=getComputedStyle(x);if(s.display=='none'||s.position=='fixed'||s.visibility=='hidden')continue;
+   const r=x.getBoundingClientRect(),boite=!/^(rgba\(0, 0, 0, 0\)|transparent)$/.test(s.backgroundColor)||s.backgroundImage!='none'||s.borderBottomWidth!='0px';
+   if(r.height&&(boite||!x.children.length||[...x.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())))bas=Math.max(bas,r.bottom);
+   if(!boite)suivre(x);
+  }})(document.body);
+  return bas+scrollY;
+ }
+ const pied=()=>{const f=document.querySelector('footer');if(f&&getComputedStyle(f).position=='fixed'){const r=f.getBoundingClientRect();if(r.height)return r.top}return innerHeight-8};
+ function tient(){
+  const trop=document.scrollingElement.scrollHeight-innerHeight;
+  return trop<=1||(trop<=110&&basReel()<=pied());
+ }
+ let img=0;
+ function maj(){
+  img=0;const oui=scrollY<=0&&!zoom()&&!saisie()&&tient();
+  if(oui!==R.classList.contains('tient'))R.classList.toggle('tient',oui);
+  ecoute(oui||!sait);
+ }
+ const voir=()=>{if(!img)img=requestAnimationFrame(maj)};
+ /* un élément intérieur (feuille, liste, texte) garde son propre défilement */
+ function interieur(e,dy){
+  for(let x=e;x&&x!==document.body&&x!==R;x=x.parentElement){
+   if(x.scrollHeight<=x.clientHeight+1||!/auto|scroll/.test(getComputedStyle(x).overflowY))continue;
+   if(dy>0?x.scrollTop>0:x.scrollTop+x.clientHeight<x.scrollHeight-1)return true;
+  }
+  return false;
+ }
+ let x0=0,y0=0,actif=false;
+ document.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
+ function retenir(e){
+  if(!e.cancelable||e.touches.length>1||zoom()||saisie())return;
+  const t=e.touches[0],dx=t.clientX-x0,dy=t.clientY-y0;
+  if(Math.abs(dy)<3||Math.abs(dx)>Math.abs(dy)||e.target.closest&&e.target.closest('input[type=range]')||interieur(e.target,dy))return;
+  const max=document.scrollingElement.scrollHeight-innerHeight;
+  if(R.classList.contains('tient')||(dy>0?scrollY<=0:scrollY>=max-1))e.preventDefault();
+ }
+ function ecoute(oui){if(oui===actif)return;actif=oui;document[oui?'addEventListener':'removeEventListener']('touchmove',retenir,{passive:false})}
+ addEventListener('resize',voir);addEventListener('scroll',voir,{passive:true});addEventListener('load',voir);addEventListener('pageshow',voir);
+ document.addEventListener('focusin',voir);document.addEventListener('focusout',voir);
+ document.addEventListener('click',()=>{setTimeout(voir,80);setTimeout(()=>{
+  /* on arrive d'un onglet plus long : le contenu tient, on le remet en haut (il ne restait que la marge vide) */
+  if(scrollY>0&&!zoom()&&!saisie()&&!R.classList.contains('sheet')&&tient())scrollTo({top:0,behavior:R.classList.contains('calme')?'instant':'smooth'});
+  voir()},700)});
+ if(vv)vv.addEventListener('resize',voir);
+ if(window.ResizeObserver)new ResizeObserver(voir).observe(document.body);
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(voir);
+ voir();
+})();
 </script>
 </body>
 </html>
