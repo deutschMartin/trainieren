@@ -1221,6 +1221,10 @@ body.in-t .back-btn.world-back:hover,#worldTBackButton:hover{background:#54243f}
 .help-forms{display:flex;flex-wrap:wrap;gap:8px}
 .help-form{padding:9px 12px;min-height:42px;background:#173b31;color:#fff1c4;border:2px solid #6b956f;border-radius:4px;font:800 14px ui-monospace,monospace;cursor:pointer}
 .answer-btn.help-off{opacity:.3!important;text-decoration:line-through}
+
+/* ===== Texte non sélectionnable (sauf champs de saisie et codes à copier) ===== */
+html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body input,body textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 </style>
 </head>
 <body>
