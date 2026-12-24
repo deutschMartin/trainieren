@@ -1227,7 +1227,7 @@ html.leger .smoke :is(.b1,.b2,.b3,.follow)::after{content:"";position:absolute;i
     color-mix(in srgb,var(--c) 3%,transparent) 80%,color-mix(in srgb,var(--c) .8%,transparent) 92%,transparent 100%)}
 html.leger .card.lit .smoke .follow{will-change:transform}
 /* reflet du contour : avancé pas à pas par le script, une case à la fois */
-html.leger .card::before{animation:none}
+html.leger .card::before{animation:none;--rim:inherit}
 html.leger .knight.far{filter:none}
 /* le chevalier ne marche que lorsqu'il est visible */
 .knight:not(.marche) :is(svg,.leg1,.leg2){animation-play-state:paused}
