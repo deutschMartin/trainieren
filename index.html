@@ -1089,8 +1089,10 @@ footer :is(.hm-nom,.hm-claudius){pointer-events:auto;cursor:default;-webkit-user
   padding:0 12px;color:var(--navy)}
 .hmbulle.cote{transform:none;text-align:right;padding:0}
 .hmbulle b{display:block;font:700 16px/1.3 var(--sans)}
-.hmbulle i{display:block;font:italic 400 13px/1.3 var(--sans);opacity:.75;margin-top:3px}
-.hmbulle .tl{display:inline-block;white-space:pre}
+.hmbulle i{display:block;font:italic 400 13px/1.3 var(--sans);color:color-mix(in srgb,currentColor 75%,transparent);margin-top:3px}
+/* boîte agrandie (l'italique, les apostrophes et les points débordent) ; chaque lettre garde sa couche jusqu'au bout,
+   le texte n'est donc pas redessiné à la fin de l'animation */
+.hmbulle .tl{display:inline-block;white-space:pre;padding:.3em .35em;margin:-.3em -.35em;will-change:transform,opacity;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 
 /* ===== cases du bas : quatre ateliers (Quest, Wortduell, Starke Verben, Poesie) ===== */
 :root{--duell:#86641a;--duell-bg:#f6eeda;--poesie:#2d4f8e;--poesie-bg:#e6ecf8}
@@ -3233,21 +3235,24 @@ const WORDS = [
    }
   }
   const b=bulle;
+  /* position au pixel près : un demi-pixel ferait trembler les lettres */
+  if(!b.classList.contains("cote")){b.style.transform="none";b.style.left=Math.round((document.documentElement.clientWidth-b.offsetWidth)/2)+"px"}
+  else b.style.left=Math.round(parseFloat(b.style.left))+"px";
+  b.style.top=Math.round(parseFloat(b.style.top))+"px";
   if(!calme()){
-   b.animate([{opacity:0},{opacity:1}],{duration:260,easing:"ease-out"});
    lettres.forEach(s=>s.animate([
-    {opacity:0,filter:"blur(4px)",transform:`translate(${hasard(-8,8).toFixed(1)}px,${hasard(3,10).toFixed(1)}px) scale(.6)`},
-    {opacity:1,filter:"blur(0)",transform:"translate(0,0) scale(1)"}],
+    {opacity:0,transform:`translate(${hasard(-8,8).toFixed(1)}px,${hasard(3,10).toFixed(1)}px)`},
+    {opacity:1,transform:"translate(0,0)"}],
     {duration:520,delay:hasard(0,260),easing:"cubic-bezier(.2,.7,.3,1)",fill:"backwards"}));
   }
   bulleT=setTimeout(()=>{
    const fin=()=>{b.remove();if(bulle===b)bulle=null;if(b._bouton){b._bouton.style.opacity="";b._bouton.style.pointerEvents="";setTimeout(()=>{if(b._bouton)b._bouton.style.transition=""},300)}};
    if(calme()){fin();return}
    lettres.forEach(s=>s.animate([
-    {opacity:1,filter:"blur(0)",transform:"translate(0,0)"},
-    {opacity:0,filter:"blur(3px)",transform:`translate(${hasard(-7,7).toFixed(1)}px,${hasard(-9,-2).toFixed(1)}px) scale(.7)`}],
+    {opacity:1,transform:"translate(0,0)"},
+    {opacity:0,transform:`translate(${hasard(-7,7).toFixed(1)}px,${hasard(-9,-2).toFixed(1)}px)`}],
     {duration:240,delay:hasard(0,90),easing:"ease-in",fill:"forwards"}));
-   const a=b.animate([{opacity:1},{opacity:1,offset:.45},{opacity:0}],{duration:620,easing:"ease-in",fill:"forwards"});a.onfinish=fin;
+   setTimeout(fin,380);
   },duree||2400);
  }
  /* 3 : Claudius répond */
