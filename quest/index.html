@@ -1115,17 +1115,22 @@ html{background:#081a18}
 body{background:none!important}
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none;
   background:radial-gradient(ellipse at 50% -10%,rgba(59,130,86,.32),transparent 48%),linear-gradient(rgba(5,22,18,.2),rgba(4,15,14,.9)),repeating-linear-gradient(0deg,rgba(129,185,121,.035) 0 1px,transparent 1px 5px),#081a18}
-/* bouton maison : retour à la page d'accueil du site */
-.lock-btn.accueil{color:#f5d477;text-decoration:none;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
-.lock-btn.accueil svg{width:24px;height:24px;display:block}
-.lock-btn.accueil:focus{outline:none}.lock-btn.accueil:focus-visible{outline:2px solid #f5d477;outline-offset:3px}
-/* téléphone : XP et Serie l'un sur l'autre, pour laisser la place au bouton maison */
-@media(max-width:600px){
-  .hud{display:grid;grid-template-columns:auto auto auto;grid-template-rows:auto auto;gap:4px 6px}
-  .hud .lock-btn{grid-row:1/3}
-  .hud .hud-chip{grid-column:3;display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:70px;padding:2px 6px;box-shadow:2px 2px 0 #06110f}
-  .hud .hud-value{font-size:12px;line-height:1.3}.hud .hud-label{margin:0;letter-spacing:.04em}
-}
+
+/* accueil grand écran : une seule rangée d'outils, sans défilement quand tout est visible */
+.home-tools .srs-home{margin-top:0;font-size:12px;padding:10px 8px}
+@media(min-width:901px){.home-tools{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}}
+@media(max-width:900px){.home-tools .srs-home{grid-column:1/-1;padding:14px}}
+html.home-lock{overflow-y:hidden;overscroll-behavior:none}
+html.home-lock body{min-height:0}
+html.home-lock .app{padding-bottom:0}
+html.home-fit .home-intro{padding-top:12px!important;padding-bottom:62px!important;margin-bottom:12px}
+html.home-fit .world-body{padding-top:12px;padding-bottom:14px}
+html.home-fit .home-tools{margin-top:12px}
+html.home-fit .topbar{margin-bottom:12px}
+
+/* pas de rebond en haut et en bas de la page (iOS) ni dans les fenêtres */
+html,body{overscroll-behavior-y:none}
+.tut-modal,.tut-body{overscroll-behavior:none}
 </style>
 </head>
 <body>
@@ -1133,7 +1138,6 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:100vh;height:
   <header class="topbar">
     <div class="brand"><div class="logos"><div class="logo" title="Welt 1"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ffffff" d="M1 1h1v1h-1zM14 1h1v1h-1z"/><path fill="#9aa6b8" d="M2 1h1v1h-1zM13 1h1v1h-1zM3 2h1v1h-1zM12 2h1v1h-1zM4 3h1v1h-1zM11 3h1v1h-1zM5 4h1v1h-1zM10 4h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM7 6h2v1h-2zM8 7h1v1h-1zM6 8h1v1h-1zM9 8h1v1h-1zM5 9h1v1h-1zM10 9h1v1h-1z"/><path fill="#e8eef4" d="M2 2h1v1h-1zM13 2h1v1h-1zM3 3h1v1h-1zM12 3h1v1h-1zM4 4h1v1h-1zM11 4h1v1h-1zM5 5h1v1h-1zM10 5h1v1h-1zM6 6h1v1h-1zM9 6h1v1h-1zM7 7h1v1h-1zM7 8h2v1h-2zM6 9h1v1h-1zM9 9h1v1h-1zM5 10h1v1h-1zM10 10h1v1h-1z"/><path fill="#3a2414" d="M4 10h1v1h-1zM11 10h1v1h-1zM2 12h1v1h-1zM6 12h1v1h-1zM9 12h1v1h-1zM13 12h1v1h-1zM5 11h1v1h-1zM10 11h1v1h-1zM3 13h1v1h-1zM12 13h1v1h-1z"/><path fill="#7a4a22" d="M3 12h1v1h-1zM12 12h1v1h-1zM2 13h1v1h-1zM13 13h1v1h-1z"/><path fill="#c0303a" d="M1 14h1v1h-1zM14 14h1v1h-1z"/></svg></div><div class="logo logo-w2 locked" id="logoW2" title="Welt 2"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#140a1e" d="M0 12h1v1h-1zM15 12h1v1h-1zM0 13h1v1h-1zM15 13h1v1h-1zM1 11h3v1h-3zM12 11h3v1h-3zM4 9h1v1h-1zM11 9h1v1h-1zM3 10h1v1h-1zM12 10h1v1h-1zM5 6h1v1h-1zM11 6h1v1h-1zM5 7h1v1h-1zM11 7h1v1h-1zM5 8h1v1h-1zM11 8h1v1h-1zM6 4h1v1h-1zM10 4h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM7 2h1v1h-1zM11 2h1v1h-1zM7 3h1v1h-1zM10 3h1v1h-1zM8 1h1v1h-1zM12 1h1v1h-1zM9 0h1v1h-1zM12 0h1v1h-1zM1 14h14v1h-14zM10 -1h2v1h-2z"/><path fill="#2a1a3a" d="M1 12h1v1h-1zM3 12h12v1h-12zM1 13h14v1h-14z"/><path fill="#3e2a52" d="M2 12h1v1h-1z"/><path fill="#c0303a" d="M4 11h3v1h-3zM9 11h3v1h-3zM4 10h3v1h-3zM9 10h3v1h-3z"/><path fill="#ffd166" d="M7 11h2v1h-2zM8 10h1v1h-1z"/><path fill="#3a2452" d="M5 9h1v1h-1zM7 9h4v1h-4zM6 6h1v1h-1zM8 6h3v1h-3zM6 7h1v1h-1zM8 7h3v1h-3zM7 8h4v1h-4zM7 4h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM8 2h3v1h-3zM8 3h2v1h-2zM9 1h3v1h-3zM10 0h2v1h-2z"/><path fill="#4e3470" d="M6 9h1v1h-1zM7 6h1v1h-1zM7 7h1v1h-1zM6 8h1v1h-1zM8 4h2v1h-2zM8 5h1v1h-1z"/><path fill="#fff0b0" d="M7 10h1v1h-1z"/></svg></div><div class="logo logo-w3 locked" id="logoW3" title="Welt 3"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#3a2208" d="M1 9h1v1h-1zM5 9h2v1h-2zM9 9h2v1h-2zM14 9h1v1h-1zM1 10h1v1h-1zM5 10h1v1h-1zM10 10h1v1h-1zM14 10h1v1h-1zM1 11h1v1h-1zM5 11h2v1h-2zM9 11h2v1h-2zM14 11h1v1h-1zM2 7h1v1h-1zM13 7h1v1h-1zM2 8h1v1h-1zM7 8h2v1h-2zM13 8h1v1h-1zM2 12h1v1h-1zM7 12h2v1h-2zM13 12h1v1h-1zM2 13h1v1h-1zM13 13h1v1h-1zM3 6h2v1h-2zM11 6h2v1h-2zM3 14h2v1h-2zM11 14h2v1h-2zM5 4h1v1h-1zM9 4h1v1h-1zM5 5h1v1h-1zM10 5h1v1h-1zM6 3h1v1h-1zM9 3h1v1h-1zM5 15h6v1h-6zM7 2h2v1h-2z"/><path fill="#ffd166" d="M2 9h2v1h-2zM11 9h3v1h-3zM2 10h3v1h-3zM11 10h3v1h-3zM2 11h3v1h-3zM11 11h3v1h-3zM3 7h10v1h-10zM3 8h2v1h-2zM6 8h1v1h-1zM9 8h4v1h-4zM3 12h4v1h-4zM9 12h3v1h-3zM3 13h8v1h-8zM12 13h1v1h-1zM5 6h1v1h-1zM10 6h1v1h-1zM5 14h6v1h-6z"/><path fill="#fff4c0" d="M4 9h1v1h-1zM5 8h1v1h-1z"/><path fill="#c98a1a" d="M12 12h1v1h-1zM11 13h1v1h-1z"/><path fill="#e8b830" d="M6 6h4v1h-4z"/><path fill="#c0303a" d="M6 4h1v1h-1zM8 4h1v1h-1zM6 5h4v1h-4zM7 3h2v1h-2z"/><path fill="#ff9a9a" d="M7 4h1v1h-1z"/></svg></div></div><div><div class="brand-name">SCHWARZWALD QUEST</div><div class="brand-by">von Herrn Martin</div></div></div>
     <div class="hud">
-      <a class="lock-btn accueil" href="../" title="Startseite" aria-label="Retour à l’accueil"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M7 2h2v1h1v1h1v1h1v1h1v1h1v1h1v1h-2v5H9v-4H7v4H3V9H1V8h1V7h1V6h1V5h1V4h1V3h1z"/></svg></a>
       <button class="lock-btn" id="lockButton" type="button" aria-label="Alles freischalten" title="Alles freischalten">🔒</button>
       <div class="hud-chip"><span class="hud-value" id="xpValue">0</span><span class="hud-label">XP</span></div>
       <div class="hud-chip"><span class="hud-value" id="streakValue">0×</span><span class="hud-label">Serie</span></div>
@@ -1179,8 +1183,8 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:100vh;height:
           </div>
         </button>
       </div>
-      <button class="primary-btn srs-home" id="srsHomeButton" type="button" hidden></button>
       <div class="home-tools">
+        <button class="primary-btn srs-home" id="srsHomeButton" type="button" hidden></button>
         <button class="secondary-btn" id="chButton" type="button">🤝 Klassen-Challenge</button>
         <button class="secondary-btn" id="statButton" type="button">📊 Meine Bilanz</button>
         <button class="secondary-btn" id="albumButton" type="button">🏅 Abzeichen</button>
@@ -3243,9 +3247,25 @@ Voller Wut tötete Kriemhild Hagen mit Siegfrieds Schwert. Der alte Ritter Hilde
     ['srsHomeButton','srsMapButton'].forEach(id=>{$(id).hidden=!n;$(id).textContent=txt;});
     const off=!!X.noAnim;document.documentElement.classList.toggle('no-anim',off);
     $('animButton').textContent='✨ Animationen: '+(off?'aus':'an');$('animButton').setAttribute('aria-pressed',off?'false':'true');
+    fitHome();
   }
   $('srsHomeButton').addEventListener('click',()=>startReview('srs'));$('srsMapButton').addEventListener('click',()=>startReview('srs'));
   $('animButton').addEventListener('click',()=>{X.noAnim=X.noAnim?0:1;saveX();renderExtra();});
+  // ----- Accueil sur grand écran : tout tient dans la fenêtre, donc pas de défilement -----
+  // On resserre d'abord les marges, puis on réduit un peu ; si cela ne suffit pas, la page défile normalement.
+  function fitHome(){
+    const root=document.documentElement,h=$('homeShell');
+    root.classList.remove('home-lock','home-fit');h.style.zoom='';
+    if(h.classList.contains('hidden')||window.innerWidth<1000||window.innerWidth<window.innerHeight)return;
+    const fits=()=>$('homeShell').getBoundingClientRect().bottom+window.scrollY+10<=window.innerHeight;
+    let ok=fits();
+    if(!ok){root.classList.add('home-fit');ok=fits();}
+    for(let z=.98;!ok&&z>=.82;z-=.02){h.style.zoom=z.toFixed(2);ok=fits();}
+    if(ok){root.classList.add('home-lock');if(window.scrollY)window.scrollTo(0,0);}
+    else{root.classList.remove('home-fit');h.style.zoom='';}
+  }
+  new MutationObserver(fitHome).observe($('homeShell'),{attributes:true,attributeFilter:['class']});
+  window.addEventListener('resize',fitHome);window.addEventListener('load',fitHome);
   // ----- Fenêtre commune -----
   let xT=0;
   function openX(html){clearTimeout(xT);const m=$('xModal');m.classList.remove('closing');$('xBody').innerHTML=html;$('xBody').scrollTop=0;m.hidden=false;lockScroll();}
@@ -3461,11 +3481,28 @@ Voller Wut tötete Kriemhild Hagen mit Siegfrieds Schwert. Der alte Ritter Hilde
   }
   $('world1Card').addEventListener('click',openWorld1);
   $('worldBackButton').addEventListener('click',showHome);
-  renderHome();renderExtra();
+  renderHome();renderExtra();fitHome();
 })();
 </script>
 
 <script>
+/* iOS antérieur à 16 : overscroll-behavior n'existe pas, on arrête le geste aux limites de la page */
+(function(){
+  if(window.CSS&&CSS.supports&&CSS.supports('overscroll-behavior-y','none'))return;
+  var y0=0;
+  document.addEventListener('touchstart',function(e){y0=e.touches[0].clientY;},{passive:true});
+  document.addEventListener('touchmove',function(e){
+    if(e.touches.length>1||!e.cancelable)return;
+    var dy=e.touches[0].clientY-y0,el=e.target.nodeType===1?e.target:e.target.parentElement;
+    for(;el&&el!==document.body&&el!==document.documentElement;el=el.parentElement){
+      if(el.scrollHeight>el.clientHeight+1&&/auto|scroll/.test(getComputedStyle(el).overflowY)){
+        if((dy>0&&el.scrollTop>0)||(dy<0&&el.scrollTop+el.clientHeight<el.scrollHeight-1))return;
+      }
+    }
+    var d=document.documentElement,locked=document.body.classList.contains('tut-lock');
+    if(locked||(dy>0&&window.pageYOffset<=0)||(dy<0&&window.pageYOffset+window.innerHeight>=d.scrollHeight-1))e.preventDefault();
+  },{passive:false});
+})();
 /* Safari iOS : rendre visible l'enfoncement des boutons au toucher */
 (function(){
   document.addEventListener('touchstart',function(){},{passive:true});
@@ -3523,20 +3560,6 @@ Voller Wut tötete Kriemhild Hagen mit Siegfrieds Schwert. Der alte Ritter Hilde
     muts.forEach(function(m){var el=m.target.nodeType===3?m.target.parentNode:m.target;var b=el&&el.closest?el.closest(SEL):null;if(b)deco(b);else if(el&&el.querySelectorAll)el.querySelectorAll(SEL).forEach(deco);});
   }).observe(document.body,{subtree:true,childList:true,characterData:true});
 })();
-</script>
-<script>
-/* bouton maison : si l'on vient de la page d'accueil, on y retourne avec « retour arrière » :
-   le navigateur la réaffiche telle qu'on l'a laissée (mot du jour, position), sans la recharger */
-document.querySelectorAll("a.accueil").forEach(function(a){
- a.addEventListener("click",function(e){
-  try{
-   if(!document.referrer||history.length<2)return;
-   var r=new URL(document.referrer),h=new URL(a.getAttribute("href"),location.href);
-   var nr=r.pathname.replace(/index\.html$/,""),nh=h.pathname.replace(/index\.html$/,"");
-   if(r.origin===location.origin&&nr===nh){e.preventDefault();history.back()}
-  }catch(_){}
- });
-});
 </script>
 </body>
 </html>
