@@ -686,7 +686,7 @@ summary[data-de]::after{padding-left:1.25em}
 
 /* bords de page : pas de rebond (iOS) ; page figée quand tout tient dans l'écran */
 html,body{overscroll-behavior-y:none}
-html.tient{overflow:hidden}
+@media screen{html.tient{overflow:hidden}}
 </style>
 </head>
 <body>
@@ -2035,7 +2035,7 @@ document.querySelectorAll(".animbtn").forEach(function(b){
   }})(document.body);
   return bas+scrollY;
  }
- const pied=()=>{const f=document.querySelector('footer');if(f&&getComputedStyle(f).position=='fixed'){const r=f.getBoundingClientRect();if(r.height)return r.top}return innerHeight-8};
+ const pied=()=>{const f=document.querySelector('footer,.footer');if(f&&getComputedStyle(f).position=='fixed'){const r=f.getBoundingClientRect();if(r.height)return r.top}return innerHeight-8};
  function tient(){
   const trop=document.scrollingElement.scrollHeight-innerHeight;
   return trop<=1||(trop<=110&&basReel()<=pied());
