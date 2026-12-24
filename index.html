@@ -1730,8 +1730,9 @@ const WORDS = [
     document.querySelectorAll("header .subtitle, header .intro").forEach(el => el.style.visibility = "hidden");
     if (calm() || !stage.animate){ suite(); return; }
     // la carte reste affichée à sa place, hors de la mise en page, le temps de s'effacer
-    const l = stage.offsetLeft, t = stage.offsetTop, w = stage.offsetWidth;
-    const poser = function(){ stage.style.cssText = "display:block;position:absolute;margin:0;pointer-events:none;left:" + l + "px;top:" + t + "px;width:" + w + "px"; box.classList.add("ferme"); };
+    const t = stage.offsetTop, w = stage.offsetWidth;
+    // placée par rapport au centre : en paysage et sur grand écran, la case se rétrécit autour de son titre en se fermant
+    const poser = function(){ stage.style.cssText = "display:block;position:absolute;margin:0;pointer-events:none;left:calc(50% - " + (w / 2) + "px);top:" + t + "px;width:" + w + "px"; box.classList.add("ferme"); };
     const a = stage.animate([{opacity:1}, {opacity:0}], {duration:200, easing:"ease-out", fill:"forwards"});
     const finir = fermer.fin = function(){ if (fermer.fin !== finir) return; fermer.fin = null; stage.style.cssText = ""; box.classList.remove("ferme"); a.cancel(); };
     a.onfinish = finir;
